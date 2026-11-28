@@ -7,7 +7,7 @@ import {
 import { addNotificationReceivedListener } from 'expo-notifications';
 import { useFonts } from 'expo-font';
 import { SplashScreen, Stack } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,6 +16,7 @@ import { es } from '@/core/strings/es';
 import { DatabaseProvider } from '@/db/provider';
 import { AccountProvider } from '@/features/account';
 import { ReceiptScanProvider } from '@/features/receipt-scan';
+import { SettingsProvider, useSettings } from '@/features/settings';
 import { ThemeProvider, Toast, useTheme } from '@/ui';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -54,11 +55,18 @@ function RootNavigator() {
         <Stack.Screen name="summary" options={header(es.summary.title)} />
         <Stack.Screen name="categories" options={header(es.categories.title)} />
         <Stack.Screen name="account" options={header(es.account.title)} />
+        <Stack.Screen name="settings" options={header(es.settings.title)} />
         <Stack.Screen name="scan" options={header(es.scan.title)} />
         <Stack.Screen name="receipt-review" options={header(es.scan.reviewTitle)} />
       </Stack>
     </>
   );
+}
+
+/** Aplica el tema elegido en Ajustes (o el del móvil si es Sistema). */
+function ThemedApp({ children }: { children: ReactNode }) {
+  const { theme } = useSettings();
+  return <ThemeProvider preference={theme}>{children}</ThemeProvider>;
 }
 
 /** Muestra un Toast cuando un aviso de presupuesto llega con la app en primer plano. */
@@ -115,10 +123,14 @@ export default function RootLayout() {
     <ThemeProvider>
       <DatabaseProvider>
         <AccountProvider>
-          <ReceiptScanProvider>
-            <RootNavigator />
-            <ForegroundNotifications />
-          </ReceiptScanProvider>
+          <SettingsProvider>
+            <ThemedApp>
+              <ReceiptScanProvider>
+                <RootNavigator />
+                <ForegroundNotifications />
+              </ReceiptScanProvider>
+            </ThemedApp>
+          </SettingsProvider>
         </AccountProvider>
       </DatabaseProvider>
     </ThemeProvider>

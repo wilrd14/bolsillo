@@ -5,24 +5,29 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatMoney } from '@/core/money';
 import { es } from '@/core/strings/es';
-import { DEFAULT_CURRENCY, LOCALE, useHome } from '@/features/reports/model/use-report';
+import { LOCALE, useHome } from '@/features/reports/model/use-report';
+import { useCurrency, useForeignCurrencies } from '@/features/settings';
 import { CategoryBars, SectionHeader, StatTile } from '@/features/reports/ui/ReportParts';
 import { Banner, CAPTURE_BUTTON_SIZE, EmptyState, TransactionRow, useTheme } from '@/ui';
 
 /** Pantalla Inicio (Brief §12.1): balance del mes, principales gastos y últimos movimientos. */
 export function HomeScreen() {
+  const currency = useCurrency();
   const { colors, spacing, radii, typography, cardElevation } = useTheme();
   const insets = useSafeAreaInsets();
   // Alto de la barra de pestañas (app/(tabs)/_layout.tsx): minHeight del botón de captura + sm.
   const tabBarHeight = CAPTURE_BUTTON_SIZE + spacing.sm;
   const vm = useHome();
   const { refresh } = vm;
+  const foreign = useForeignCurrencies();
+  const refreshForeign = foreign.refresh;
 
   // Un movimiento nuevo o editado aparece al volver a esta pestaña, sin recargar.
   useFocusEffect(
     useCallback(() => {
       void refresh();
-    }, [refresh]),
+      void refreshForeign();
+    }, [refresh, refreshForeign]),
   );
 
   const body = () => {
@@ -59,7 +64,7 @@ export function HomeScreen() {
         <View
           accessible
           accessibilityRole="summary"
-          accessibilityLabel={`${es.home.netBalance}: ${formatMoney(report.balance_minor, DEFAULT_CURRENCY, LOCALE)}`}
+          accessibilityLabel={`${es.home.netBalance}: ${formatMoney(report.balance_minor, currency, LOCALE)}`}
           style={[
             cardElevation,
             {
@@ -79,7 +84,7 @@ export function HomeScreen() {
             minimumFontScale={0.6}
             style={[typography.amountLarge, { color: colors.text }]}
           >
-            {formatMoney(report.balance_minor, DEFAULT_CURRENCY, LOCALE)}
+            {formatMoney(report.balance_minor, currency, LOCALE)}
           </Text>
           <View style={[styles.row, { gap: spacing.sm }]}>
             <StatTile
@@ -166,6 +171,14 @@ export function HomeScreen() {
           {es.home.greeting}
         </Text>
       </View>
+      {foreign.items.length > 0 ? (
+        <Banner
+          variant="warning"
+          message={es.home.foreignNotice}
+          actionLabel={es.home.foreignAction}
+          onAction={() => router.push('/settings')}
+        />
+      ) : null}
       {body()}
     </ScrollView>
   );

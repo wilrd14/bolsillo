@@ -6,8 +6,8 @@ import { useMemo, useState } from 'react';
 import { formatMoney } from '@/core/money';
 import { es } from '@/core/strings/es';
 import { useNotificationPermission } from '@/features/budgets';
+import { useCurrency } from '@/features/settings';
 import {
-  DEFAULT_CURRENCY,
   LOCALE,
   formatMonthLabel,
   useBudgets,
@@ -20,6 +20,7 @@ import { Banner, Button, CAPTURE_BUTTON_SIZE, ConfirmDialog, EmptyState, useThem
 
 /** Pantalla Presupuestos (Brief §12.6): mes, resumen y lista de presupuestos por categoría. */
 export function BudgetsScreen() {
+  const currency = useCurrency();
   const { colors, spacing, radii, typography, cardElevation } = useTheme();
   const insets = useSafeAreaInsets();
   // Alto de la barra de pestañas (app/(tabs)/_layout.tsx): minHeight del botón de captura + sm.
@@ -58,7 +59,7 @@ export function BudgetsScreen() {
   };
 
   const stat = (title: string, amountMinor: number, color: string, prefix: string) => {
-    const text = `${prefix}${formatMoney(Math.abs(amountMinor), DEFAULT_CURRENCY, LOCALE)}`;
+    const text = `${prefix}${formatMoney(Math.abs(amountMinor), currency, LOCALE)}`;
     return (
       <View
         accessible
@@ -144,7 +145,7 @@ export function BudgetsScreen() {
           minimumFontScale={0.7}
           style={[typography.amountLarge, styles.total, { color: colors.text }]}
         >
-          {formatMoney(vm.totalAssigned, DEFAULT_CURRENCY, LOCALE)}
+          {formatMoney(vm.totalAssigned, currency, LOCALE)}
         </Text>
         <View style={[styles.summaryRow, { gap: spacing.sm }]}>
           {stat(es.budgets.spent, vm.totalSpent, colors.expense, '-')}

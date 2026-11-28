@@ -35,6 +35,13 @@ export default function MoreScreen() {
         onPress={() => router.push('/account')}
         style={{ marginTop: theme.spacing.md }}
       />
+      <Button
+        label={es.settings.open}
+        variant="secondary"
+        accessibilityHint={es.settings.openHint}
+        onPress={() => router.push('/settings')}
+        style={{ marginTop: theme.spacing.md }}
+      />
     </View>
   );
 }

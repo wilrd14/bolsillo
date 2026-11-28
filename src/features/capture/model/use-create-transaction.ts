@@ -5,6 +5,7 @@ import { AppError } from '@/core/errors';
 import { es } from '@/core/strings/es';
 import type { MovementKind } from '@/db/database';
 import { useDatabase } from '@/db/provider';
+import { useCurrency } from '@/features/settings';
 import {
   listCaptureCategories,
   loadLastKind,
@@ -12,9 +13,6 @@ import {
   saveCapture,
   type CaptureCategory,
 } from '@/features/capture/service/capture-service';
-
-// Moneda por defecto pendiente de decisión (PRD §14): se centraliza aquí.
-export const DEFAULT_CURRENCY = 'DOP';
 
 export type CaptureStatus = 'loading' | 'ready' | 'error';
 
@@ -26,6 +24,7 @@ function localDateKey(): string {
 /** ViewModel de la pantalla de captura rápida. */
 export function useCreateTransaction() {
   const db = useDatabase();
+  const currency = useCurrency();
   const [kind, setKindState] = useState<MovementKind | null>(null);
   const [categories, setCategories] = useState<CaptureCategory[]>([]);
   const [categoryId, setCategoryId] = useState<string | null>(null);
@@ -76,7 +75,7 @@ export function useCreateTransaction() {
       await saveCapture(db, {
         kind,
         amountMinor,
-        currency: DEFAULT_CURRENCY,
+        currency,
         categoryId,
         note,
         date,
@@ -92,7 +91,7 @@ export function useCreateTransaction() {
     } finally {
       setSaving(false);
     }
-  }, [db, kind, categoryId, amountMinor, note, date]);
+  }, [db, kind, categoryId, amountMinor, note, date, currency]);
 
   return {
     kind: kind ?? 'expense',

@@ -14,7 +14,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { es } from '@/core/strings/es';
 import type { CategoryRow } from '@/features/categories';
 import { AmountInput, Banner, Button, CategoryChip, useTheme } from '@/ui';
-import { DEFAULT_CURRENCY, LOCALE, type BudgetDraft } from '../model/use-budgets';
+import { useCurrency } from '@/features/settings';
+import { LOCALE, type BudgetDraft } from '../model/use-budgets';
 
 export interface BudgetFormProps {
   readonly visible: boolean;
@@ -36,6 +37,7 @@ export function BudgetForm({
   onCancel,
 }: BudgetFormProps) {
   const theme = useTheme();
+  const currency = useCurrency();
   const { spacing } = theme;
   const insets = useSafeAreaInsets();
   // El padre remonta el formulario con key al abrirlo: los estados se inicializan aquí.
@@ -97,7 +99,7 @@ export function BudgetForm({
             kind="expense"
             valueMinor={limitMinor}
             onChangeMinor={setLimitMinor}
-            currency={DEFAULT_CURRENCY}
+            currency={currency}
             locale={LOCALE}
             label={es.budgets.limit}
             accessibilityLabel={es.budgets.limit}

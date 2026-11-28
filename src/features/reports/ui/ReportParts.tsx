@@ -2,7 +2,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { formatMoney } from '@/core/money';
 import { es } from '@/core/strings/es';
-import { DEFAULT_CURRENCY, LOCALE, type CategoryShare } from '@/features/reports/model/use-report';
+import { useCurrency } from '@/features/settings';
+import { LOCALE, type CategoryShare } from '@/features/reports/model/use-report';
 import { MIN_TOUCH_TARGET, useTheme } from '@/ui';
 
 /** Tarjeta de cifra con ancho flexible: el importe se encoge antes de salirse de la pantalla. */
@@ -18,7 +19,8 @@ export function StatTile({
   readonly sign: string;
 }) {
   const { colors, spacing, radii, typography } = useTheme();
-  const text = `${sign}${formatMoney(Math.abs(amountMinor), DEFAULT_CURRENCY, LOCALE)}`;
+  const currency = useCurrency();
+  const text = `${sign}${formatMoney(Math.abs(amountMinor), currency, LOCALE)}`;
   return (
     <View
       accessible
@@ -84,6 +86,7 @@ export function SectionHeader({
  */
 export function CategoryBars({ shares }: { readonly shares: readonly CategoryShare[] }) {
   const { colors, spacing, radii, typography, cardElevation } = useTheme();
+  const currency = useCurrency();
   return (
     <View
       accessibilityRole="list"
@@ -99,7 +102,7 @@ export function CategoryBars({ shares }: { readonly shares: readonly CategorySha
       ]}
     >
       {shares.map((share) => {
-        const amount = formatMoney(share.amountMinor, DEFAULT_CURRENCY, LOCALE);
+        const amount = formatMoney(share.amountMinor, currency, LOCALE);
         return (
           <View
             key={share.id}

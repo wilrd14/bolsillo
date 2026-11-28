@@ -4,10 +4,8 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 
 import { formatMoney } from '@/core/money';
 import { es } from '@/core/strings/es';
-import {
-  DEFAULT_CURRENCY,
-  useCreateTransaction,
-} from '@/features/capture/model/use-create-transaction';
+import { useCreateTransaction } from '@/features/capture/model/use-create-transaction';
+import { useCurrency } from '@/features/settings';
 import {
   AmountDisplay,
   AmountKeypad,
@@ -27,6 +25,7 @@ const LOCALE = 'es-DO';
 /** Pantalla de captura rápida (Brief §12.2) con teclado numérico propio. */
 export function CaptureScreen() {
   const theme = useTheme();
+  const currency = useCurrency();
   const vm = useCreateTransaction();
   const [typed, setTyped] = useState('');
   const { colors, spacing, radii, typography, cardElevation } = theme;
@@ -36,11 +35,11 @@ export function CaptureScreen() {
   ];
 
   // Tras guardar el monto vuelve a 0: el texto tecleado deja de coincidir y se vacía.
-  const entry = entryToMinor(typed, DEFAULT_CURRENCY, LOCALE) === vm.amountMinor ? typed : '';
+  const entry = entryToMinor(typed, currency, LOCALE) === vm.amountMinor ? typed : '';
   const pressKey = (key: KeypadKey) => {
-    const next = applyKey(entry, key, DEFAULT_CURRENCY, LOCALE);
+    const next = applyKey(entry, key, currency, LOCALE);
     setTyped(next);
-    vm.setAmountMinor(entryToMinor(next, DEFAULT_CURRENCY, LOCALE));
+    vm.setAmountMinor(entryToMinor(next, currency, LOCALE));
   };
 
   if (vm.status === 'loading') {
@@ -114,8 +113,8 @@ export function CaptureScreen() {
         <AmountDisplay
           kind={vm.kind}
           entry={entry}
-          currency={DEFAULT_CURRENCY}
-          spokenAmount={formatMoney(vm.amountMinor, DEFAULT_CURRENCY, LOCALE)}
+          currency={currency}
+          spokenAmount={formatMoney(vm.amountMinor, currency, LOCALE)}
         />
 
         <Text style={[typography.label, { color: colors.textMuted }]}>
@@ -180,7 +179,7 @@ export function CaptureScreen() {
           </Pressable>
         </View>
 
-        <AmountKeypad currency={DEFAULT_CURRENCY} locale={LOCALE} onKey={pressKey} />
+        <AmountKeypad currency={currency} locale={LOCALE} onKey={pressKey} />
 
         {vm.error ? <Banner message={vm.error} variant="error" /> : null}
 

@@ -2,8 +2,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { formatMoney } from '@/core/money';
 import { es } from '@/core/strings/es';
+import { useCurrency } from '@/features/settings';
 import { BudgetBar, MIN_TOUCH_TARGET, type BudgetBarStatus, useTheme } from '@/ui';
-import { DEFAULT_CURRENCY, LOCALE } from '../model/use-budgets';
+import { LOCALE } from '../model/use-budgets';
 
 export interface BudgetCardProps {
   readonly name: string;
@@ -32,9 +33,10 @@ export function BudgetCard({
   onDelete,
 }: BudgetCardProps) {
   const theme = useTheme();
+  const currency = useCurrency();
   const status = statusOf(percent);
-  const formattedSpent = formatMoney(spentMinor, DEFAULT_CURRENCY, LOCALE);
-  const formattedLimit = formatMoney(limitMinor, DEFAULT_CURRENCY, LOCALE);
+  const formattedSpent = formatMoney(spentMinor, currency, LOCALE);
+  const formattedLimit = formatMoney(limitMinor, currency, LOCALE);
   const badgeColor =
     status === 'exceeded'
       ? theme.colors.danger
@@ -98,7 +100,7 @@ export function BudgetCard({
           accessibilityRole="text"
           style={[theme.typography.label, { color: theme.colors.danger }]}
         >
-          {`${es.budgets.completed} ${es.budgets.overGoal(formatMoney(-remainingMinor, DEFAULT_CURRENCY, LOCALE))}`}
+          {`${es.budgets.completed} ${es.budgets.overGoal(formatMoney(-remainingMinor, currency, LOCALE))}`}
         </Text>
       ) : status === 'warning' ? (
         <Text

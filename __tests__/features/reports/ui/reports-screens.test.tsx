@@ -46,6 +46,11 @@ jest.mock('@/features/categories', () => ({
     { id: BUS, name: 'Transporte', kind: 'expense', color: null, archived: 0 },
   ],
 }));
+let mockForeign: unknown[] = [];
+jest.mock('@/features/settings/service/settings', () => ({
+  ...jest.requireActual('@/features/settings/service/settings'),
+  listForeignCurrencies: async () => mockForeign,
+}));
 jest.mock('@/features/transactions', () => ({ listTransactions: async () => mockLatest }));
 jest.mock('@/features/reports/service/reports', () => ({
   getPeriodReport: (db: unknown, input: unknown) => mockGetReport(db, input),
@@ -67,6 +72,7 @@ beforeEach(() => {
       occurred_at: '2026-11-25',
     },
   ];
+  mockForeign = [];
   jest.clearAllMocks();
 });
 
@@ -91,6 +97,22 @@ it('home shows service figures, top categories with percent and latest movements
     pathname: '/transaction/[id]',
     params: { id: 'tx1' },
   });
+  act(() => root.unmount());
+});
+
+it('home warns about mixed currencies with a link to settings, and hides it otherwise', async () => {
+  let root = renderWithTheme(<HomeScreen />);
+  await act(async () => {});
+  expect(collectText(root.container)).not.toContain(es.home.foreignNotice);
+  act(() => root.unmount());
+
+  mockForeign = [{ currency: 'USD', count: 2 }];
+  root = renderWithTheme(<HomeScreen />);
+  await act(async () => {});
+  expect(collectText(root.container)).toContain(es.home.foreignNotice);
+  const link = root.container.queryAll((n) => n.props.accessibilityLabel === es.home.foreignAction);
+  pressNode(link[0]);
+  expect(mockRouter.push).toHaveBeenCalledWith('/settings');
   act(() => root.unmount());
 });
 
