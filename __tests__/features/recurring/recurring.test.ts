@@ -2,9 +2,21 @@
 
 import { DatabaseSync } from 'node:sqlite';
 
+import { renderHook, waitFor } from '@testing-library/react-native';
+import { SchedulableTriggerInputTypes } from 'expo-notifications';
+
+import { toDateKey } from '@/core/dates';
 import type { Database } from '@/db/database';
 import { migrate } from '@/db/migrate';
-import { createRecurringService } from '@/features/recurring';
+import { useDatabase } from '@/db/provider';
+import {
+  createExpoRecurringReminders,
+  createRecurringService,
+  useRecurringStartup,
+} from '@/features/recurring';
+
+jest.mock('@/db/provider', () => ({ useDatabase: jest.fn() }));
+jest.mock('expo-notifications', () => ({ SchedulableTriggerInputTypes: { DATE: 'date' } }));
 
 const category = '4765444e-b400-4ec3-9b6e-6ed0950edcd1';
 let sqlite: DatabaseSync;
@@ -45,6 +57,7 @@ beforeEach(async () => {
     },
   };
   await migrate(db);
+  jest.mocked(useDatabase).mockReturnValue(db);
   now = new Date('2024-01-01T00:00:00Z');
   replace.mockClear();
 });
@@ -102,4 +115,63 @@ it('rolls back generation if its outbox write fails and can retry', async () => 
     ['2024-01-31', 0],
     ['2024-02-29', 1],
   ]);
+});
+
+it('schedules, replaces and cancels only the notification for the given rule', async () => {
+  const scheduled = new Map<string, Date>();
+  const reminders = createExpoRecurringReminders(async () => ({
+    SchedulableTriggerInputTypes,
+    async scheduleNotificationAsync({ identifier, trigger }) {
+      if (!identifier || !trigger || !('date' in trigger) || !(trigger.date instanceof Date)) {
+        throw new Error('Expected a dated notification with an identifier');
+      }
+      scheduled.set(identifier, trigger.date);
+      return identifier;
+    },
+    async cancelScheduledNotificationAsync(identifier) {
+      scheduled.delete(identifier);
+    },
+  }));
+  const first = new Date('2024-01-28T00:00:00Z');
+  const second = new Date('2024-02-12T00:00:00Z');
+
+  await reminders.replace('one', first);
+  await reminders.replace('two', first);
+  await reminders.replace('one', second);
+  expect(scheduled).toEqual(
+    new Map([
+      ['recurring-one', second],
+      ['recurring-two', first],
+    ]),
+  );
+  await reminders.replace('one', null);
+  expect(scheduled).toEqual(new Map([['recurring-two', first]]));
+});
+
+it('generates due rules with the initial currency once per startup mount', async () => {
+  const today = toDateKey(new Date());
+  await service().createRule({ ...rule, next_due: today, frequency: 'yearly' });
+  replace.mockClear();
+  const reminders = { replace };
+  const logError = jest.fn();
+  const { rerender } = await renderHook(
+    ({ currency }: { currency: string }) => useRecurringStartup(currency, logError, reminders),
+    { initialProps: { currency: 'USD' } },
+  );
+  await waitFor(() => expect(replace).toHaveBeenCalledTimes(1));
+  await rerender({ currency: 'DOP' });
+
+  expect(sqlite.prepare('SELECT currency FROM "transaction"').all()).toEqual([{ currency: 'USD' }]);
+  expect(replace).toHaveBeenCalledTimes(1);
+  expect(logError).not.toHaveBeenCalled();
+});
+
+it('logs a startup failure without including the underlying exception', async () => {
+  await service().createRule(rule);
+  const logError = jest.fn();
+  const reminders = {
+    replace: jest.fn().mockRejectedValue(new Error('Native scheduler error')),
+  };
+  await renderHook(() => useRecurringStartup('DOP', logError, reminders));
+  await waitFor(() => expect(logError.mock.calls).toEqual([[]]));
 });
