@@ -53,7 +53,12 @@ function RootNavigator() {
   return (
     <>
       <StatusBar style={theme.mode === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false }}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: theme.colors.background },
+        }}
+      >
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="summary" options={header(es.summary.title)} />
         <Stack.Screen name="categories" options={header(es.categories.title)} />

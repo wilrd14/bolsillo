@@ -64,6 +64,8 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
+        // Sin esto el fondo por defecto (blanco) asoma en las esquinas redondeadas de la barra.
+        sceneStyle: { backgroundColor: theme.colors.background },
         headerStyle: { backgroundColor: theme.colors.surface },
         headerTitleStyle: [theme.typography.title2, { color: theme.colors.text }],
         headerShadowVisible: false,
