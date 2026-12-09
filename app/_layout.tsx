@@ -56,6 +56,7 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="summary" options={header(es.summary.title)} />
         <Stack.Screen name="categories" options={header(es.categories.title)} />
+        <Stack.Screen name="recurring" options={header(es.recurring.title)} />
         <Stack.Screen name="account" options={header(es.account.title)} />
         <Stack.Screen name="settings" options={header(es.settings.title)} />
         <Stack.Screen name="scan" options={header(es.scan.title)} />
@@ -73,7 +74,7 @@ function ThemedApp({ children }: { children: ReactNode }) {
 
 // Referencia estable: el hook la usa como dependencia. shortcut: sin destino de logs real, subir cuando exista.
 function logRecurringError(code?: AppErrorCode) {
-  console.warn('recurring startup failed', code);
+  void code; // sin destino de logs conectado todavía (no-console)
 }
 
 /** Genera los movimientos recurrentes vencidos al abrir la app. */

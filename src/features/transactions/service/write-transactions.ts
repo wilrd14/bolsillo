@@ -11,6 +11,7 @@ import {
   type BudgetNotifications,
 } from '@/features/budgets';
 import { findCategoryById } from '@/features/categories';
+import { createReceiptRepository } from '@/features/receipt-scan';
 import {
   createTransactionRepository,
   type TransactionRow,
@@ -174,5 +175,17 @@ export async function deleteTransaction(db: Database, id: unknown) {
       updated_at: timestamp,
       deleted_at: timestamp,
     });
+    if (current.receipt_id) {
+      const receipts = createReceiptRepository(db);
+      const receipt = await receipts.find(current.receipt_id);
+      if (receipt) {
+        await receipts.remove(receipt.id, timestamp);
+        await enqueueChange(db, 'receipt', {
+          ...receipt,
+          updated_at: timestamp,
+          deleted_at: timestamp,
+        });
+      }
+    }
   });
 }

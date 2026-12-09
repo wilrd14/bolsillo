@@ -73,6 +73,58 @@ it('preserves history through category edits, archiving and transaction edits', 
   ]);
 });
 
+async function createMovementWithReceipt() {
+  const category = await createCategory(db, expense);
+  await db.runAsync(
+    'INSERT INTO receipt (id, local_uri, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
+    missing,
+    'file:///receipts/test.jpg',
+    'done',
+    category.created_at,
+    category.updated_at,
+  );
+  return createTransaction(db, { ...movement, category_id: category.id, receipt_id: missing });
+}
+
+it('marks the attached receipt for local cleanup and remote deletion', async () => {
+  const transaction = await createMovementWithReceipt();
+  await deleteTransaction(db, transaction.id);
+
+  const [deleted] = await db.getAllAsync<{ deleted_at: string }>(
+    'SELECT deleted_at FROM "transaction" WHERE id = ?',
+    transaction.id,
+  );
+  expect(deleted.deleted_at).toEqual(expect.any(String));
+  const [receipt] = await db.getAllAsync('SELECT * FROM receipt WHERE id = ?', missing);
+  expect(receipt).toMatchObject({
+    local_uri: 'file:///receipts/test.jpg',
+    deleted_at: deleted.deleted_at,
+    updated_at: deleted.deleted_at,
+  });
+  const events = await db.getAllAsync<{ op: string; payload: string }>(
+    'SELECT op, payload FROM outbox WHERE entity = ? AND entity_id = ?',
+    'receipt',
+    missing,
+  );
+  expect(events.map(({ op, payload }) => [op, JSON.parse(payload)])).toEqual([['delete', receipt]]);
+});
+
+it('rolls back both deletions when queuing the receipt fails', async () => {
+  const transaction = await createMovementWithReceipt();
+  const receipts = await db.getAllAsync('SELECT * FROM receipt');
+  const outbox = await db.getAllAsync('SELECT * FROM outbox ORDER BY rowid');
+  await db.execAsync(`
+    CREATE TEMP TRIGGER reject_receipt_outbox BEFORE INSERT ON outbox
+    WHEN NEW.entity = 'receipt' AND NEW.op = 'delete'
+    BEGIN SELECT RAISE(ABORT, 'receipt outbox unavailable'); END;
+  `);
+
+  await expect(deleteTransaction(db, transaction.id)).rejects.toThrow('receipt outbox unavailable');
+  expect(await listTransactions(db, page)).toEqual([transaction]);
+  expect(await db.getAllAsync('SELECT * FROM receipt')).toEqual(receipts);
+  expect(await db.getAllAsync('SELECT * FROM outbox ORDER BY rowid')).toEqual(outbox);
+});
+
 it('rejects invalid inputs and references without changing data or outbox', async () => {
   const category = await createCategory(db, expense);
   const input = { ...movement, category_id: category.id };
