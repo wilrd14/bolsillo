@@ -60,7 +60,21 @@
     },
     "ios": {
       "bundleIdentifier": "com.wilrd14.bolsillo",
-      "supportsTablet": false
-    }
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "e42be915-3704-44b3-bedd-18ccc3194290"
+      }
+    },
+    "owner": "wilrd14"
   }
 }
