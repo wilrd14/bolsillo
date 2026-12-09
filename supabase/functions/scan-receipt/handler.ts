@@ -25,7 +25,7 @@ type Dependencies = {
   consumeQuota: (userId: string, receiptId: string) => Promise<boolean>;
   download: (path: string, token: string) => Promise<Blob | null>;
   vision: (image: Blob) => Promise<unknown>;
-  log?: (userId: string | null, code: ErrorCode | 'ok', elapsedMs: number) => void;
+  log?: (code: ErrorCode | 'ok', elapsedMs: number) => void;
 };
 
 async function extract(vision: Dependencies['vision'], image: Blob) {
@@ -68,7 +68,7 @@ export function createHandler(deps: Dependencies) {
     const code = (Object.keys(errors) as ErrorCode[]).find(
       (key) => errors[key][0] === response.status,
     );
-    deps.log?.(userId, code ?? 'ok', Math.round(performance.now() - started));
+    deps.log?.(code ?? 'ok', Math.round(performance.now() - started));
     return response;
   };
 }

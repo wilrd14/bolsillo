@@ -59,10 +59,8 @@ Deno.serve(
       return response.blob();
     },
     vision: anthropicVision,
-    log(userId, code, elapsedMs) {
-      Deno.stdout.writeSync(
-        encoder.encode(JSON.stringify({ user_id: userId, code, elapsed_ms: elapsedMs }) + '\n'),
-      );
+    log(code, elapsedMs) {
+      Deno.stdout.writeSync(encoder.encode(JSON.stringify({ code, elapsed_ms: elapsedMs }) + '\n'));
     },
   }),
 );

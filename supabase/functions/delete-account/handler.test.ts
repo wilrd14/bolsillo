@@ -45,3 +45,41 @@ Deno.test('conserva el usuario si no se pudo borrar su Storage', async () => {
   );
   if (response.status !== 500 || deleted) throw new Error('Auth deleted before Storage');
 });
+
+function deletion(failing: 'receipts' | 'user' | null) {
+  const lines: unknown[][] = [];
+  const handle = createDeleteAccountHandler(
+    {
+      identify: async () => 'owner-secret-id',
+      removeReceipts: async () => {
+        if (failing === 'receipts') throw new Error('boom owner-secret-id');
+      },
+      removeUser: async () => {
+        if (failing === 'user') throw new Error('boom owner-secret-id');
+      },
+    },
+    (...args) => lines.push(args),
+  );
+  const request = new Request('https://example.test', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer synthetic-token' },
+  });
+  return { lines, run: () => handle(request) };
+}
+
+for (const failing of ['receipts', 'user'] as const) {
+  Deno.test(`registra el fallo de ${failing} sin datos personales`, async () => {
+    const { lines, run } = deletion(failing);
+    if ((await run()).status !== 500) throw new Error('Expected 500');
+    const text = JSON.stringify(lines);
+    if (lines.length !== 1 || lines[0][0] !== 'delete_failed') throw new Error('Not logged');
+    if (text.includes('owner-secret-id') || text.includes('synthetic-token')) {
+      throw new Error('Personal data in log');
+    }
+  });
+}
+
+Deno.test('no registra error cuando el borrado tiene éxito', async () => {
+  const { lines, run } = deletion(null);
+  if ((await run()).status !== 204 || lines.length) throw new Error('Unexpected log');
+});

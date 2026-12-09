@@ -43,24 +43,33 @@ async function removeFolder(prefix: string) {
 }
 
 Deno.serve(
-  createDeleteAccountHandler({
-    async identify(token) {
-      const response = await fetch(`${url}/auth/v1/user`, {
-        headers: { ...adminHeaders, Authorization: `Bearer ${token}` },
-      });
-      if ([401, 403, 404].includes(response.status)) return null;
-      if (!response.ok) throw new Error('Session validation failed');
-      return z.object({ id: z.uuid() }).parse(await response.json()).id;
+  createDeleteAccountHandler(
+    {
+      async identify(token) {
+        const response = await fetch(`${url}/auth/v1/user`, {
+          headers: { ...adminHeaders, Authorization: `Bearer ${token}` },
+        });
+        if ([401, 403, 404].includes(response.status)) return null;
+        if (!response.ok) throw new Error('Session validation failed');
+        return z.object({ id: z.uuid() }).parse(await response.json()).id;
+      },
+      removeReceipts: removeFolder,
+      async removeUser(userId) {
+        // Las FK de auth.users eliminan los datos de dominio y scan_usage en cascada.
+        const response = await fetch(`${url}/auth/v1/admin/users/${userId}`, {
+          method: 'DELETE',
+          headers: adminHeaders,
+          body: JSON.stringify({ should_soft_delete: false }),
+        });
+        if (!response.ok) throw new Error('Auth deletion failed');
+      },
     },
-    removeReceipts: removeFolder,
-    async removeUser(userId) {
-      // Las FK de auth.users eliminan los datos de dominio y scan_usage en cascada.
-      const response = await fetch(`${url}/auth/v1/admin/users/${userId}`, {
-        method: 'DELETE',
-        headers: adminHeaders,
-        body: JSON.stringify({ should_soft_delete: false }),
-      });
-      if (!response.ok) throw new Error('Auth deletion failed');
+    (code, elapsedMs) => {
+      Deno.stdout.writeSync(
+        new TextEncoder().encode(
+          JSON.stringify({ fn: 'delete-account', code, elapsed_ms: elapsedMs }) + '\n',
+        ),
+      );
     },
-  }),
+  ),
 );

@@ -52,6 +52,17 @@ Deno.test(
   },
 );
 
+Deno.test('logs only the code and elapsed time, never the user', async () => {
+  const lines: unknown[][] = [];
+  const handler = createHandler({ ...defaults, log: (...args) => lines.push(args) });
+  equal((await handler(request())).status, 200);
+  equal(lines.length, 1);
+  equal(lines[0].length, 2);
+  equal(lines[0][0], 'ok');
+  equal(typeof lines[0][1], 'number');
+  equal(JSON.stringify(lines).includes(user), false);
+});
+
 function request(payload: unknown = body, token = 'Bearer synthetic') {
   return new Request('http://localhost/scan-receipt', {
     method: 'POST',
