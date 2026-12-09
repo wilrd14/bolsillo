@@ -20,6 +20,7 @@ export const es = {
     cancel: 'Cancelar',
     accept: 'Aceptar',
   },
+  tabs: { home: 'Inicio', more: 'Más' },
   capture: {
     title: 'Captura',
     kindExpense: 'Gasto',

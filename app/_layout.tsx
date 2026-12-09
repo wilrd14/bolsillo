@@ -15,17 +15,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { AppErrorCode } from '@/core/errors';
 import { es } from '@/core/strings/es';
 import { DatabaseProvider } from '@/db/provider';
-import { AccountProvider } from '@/features/account';
+import { AccountProvider, useOnline } from '@/features/account';
 import { ReceiptScanProvider } from '@/features/receipt-scan';
 import { useRecurringStartup } from '@/features/recurring';
 import { SettingsProvider, useCurrency, useSettings } from '@/features/settings';
-import { ThemeProvider, Toast, useTheme } from '@/ui';
+import { Banner, ThemeProvider, Toast, useTheme } from '@/ui';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 const FONT_TIMEOUT_MS = 3000;
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
   toast: {
     position: 'absolute',
     left: 0,
@@ -106,6 +107,25 @@ function ForegroundNotifications() {
   );
 }
 
+/** Aviso global y discreto de «Sin conexión» (Brief §7); desaparece al reconectar. */
+function OfflineBanner() {
+  const online = useOnline();
+  const insets = useSafeAreaInsets();
+  const theme = useTheme();
+  if (online) return null;
+  return (
+    <View
+      style={{
+        paddingTop: insets.top + theme.spacing.xs,
+        paddingHorizontal: theme.spacing.md,
+        backgroundColor: theme.colors.background,
+      }}
+    >
+      <Banner variant="offline" message={es.errors.OFFLINE} />
+    </View>
+  );
+}
+
 /** Layout raíz con el proveedor de tema claro/oscuro. */
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -141,7 +161,10 @@ export default function RootLayout() {
             <ThemedApp>
               <ReceiptScanProvider>
                 <RecurringStartup />
-                <RootNavigator />
+                <OfflineBanner />
+                <View style={styles.flex}>
+                  <RootNavigator />
+                </View>
                 <ForegroundNotifications />
               </ReceiptScanProvider>
             </ThemedApp>

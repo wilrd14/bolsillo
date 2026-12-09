@@ -44,12 +44,14 @@ export function Banner({
   }
 
   const accent = getAccentColor(theme, variant);
+  const hasAction = Boolean(actionLabel && onAction);
   return (
     <View
       testID={testID}
-      accessible
+      // Con acción, un contenedor accesible ocultaría el botón al lector de pantalla.
+      accessible={!hasAction}
       accessibilityRole="alert"
-      accessibilityLabel={accessibilityLabel ?? message}
+      accessibilityLabel={hasAction ? undefined : (accessibilityLabel ?? message)}
       style={[
         styles.container,
         {

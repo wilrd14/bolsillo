@@ -9,6 +9,7 @@ import {
   type GestureResponderEvent,
 } from 'react-native';
 
+import { es } from '@/core/strings/es';
 import { CAPTURE_BUTTON_SIZE, MIN_TOUCH_TARGET, useTheme } from '@/ui';
 
 interface CaptureButtonProps {
@@ -25,7 +26,7 @@ function CaptureTabButton({ onPress, accessibilityState }: CaptureButtonProps) {
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
-        accessibilityLabel="Captura"
+        accessibilityLabel={es.capture.title}
         accessibilityState={{ selected: focused }}
         style={({ pressed }) => [
           styles.captureButton,
@@ -44,7 +45,16 @@ function CaptureTabButton({ onPress, accessibilityState }: CaptureButtonProps) {
 }
 
 function TabGlyph({ glyph, color }: { readonly glyph: string; readonly color: ColorValue }) {
-  return <Text style={[styles.glyph, { color }]}>{glyph}</Text>;
+  // Decorativo: el lector de pantalla solo debe leer la etiqueta de la pestaña.
+  return (
+    <Text
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={[styles.glyph, { color }]}
+    >
+      {glyph}
+    </Text>
+  );
 }
 
 /** Navegación principal de 5 pestañas según Brief §3. */
@@ -60,6 +70,8 @@ export default function TabsLayout() {
         tabBarActiveTintColor: theme.colors.primary,
         tabBarInactiveTintColor: theme.colors.textMuted,
         tabBarLabelStyle: theme.typography.label,
+        // Barra de alto fijo: sin escalar la etiqueta para que no se corte con fuente grande.
+        tabBarAllowFontScaling: false,
         tabBarStyle: {
           backgroundColor: theme.colors.surface,
           borderTopColor: theme.colors.border,
@@ -76,24 +88,24 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Inicio',
+          title: es.tabs.home,
           headerShown: false,
-          tabBarAccessibilityLabel: 'Inicio',
+          tabBarAccessibilityLabel: es.tabs.home,
           tabBarIcon: ({ color }) => <TabGlyph glyph="●" color={color} />,
         }}
       />
       <Tabs.Screen
         name="transactions"
         options={{
-          title: 'Movimientos',
-          tabBarAccessibilityLabel: 'Movimientos',
+          title: es.transactions.title,
+          tabBarAccessibilityLabel: es.transactions.title,
           tabBarIcon: ({ color }) => <TabGlyph glyph="≡" color={color} />,
         }}
       />
       <Tabs.Screen
         name="capture"
         options={{
-          title: 'Captura',
+          title: es.capture.title,
           tabBarLabel: '',
           tabBarButton: (props) => <CaptureTabButton {...props} />,
         }}
@@ -101,17 +113,17 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="budgets"
         options={{
-          title: 'Presupuestos',
+          title: es.budgets.title,
           headerShown: false,
-          tabBarAccessibilityLabel: 'Presupuestos',
+          tabBarAccessibilityLabel: es.budgets.title,
           tabBarIcon: ({ color }) => <TabGlyph glyph="◔" color={color} />,
         }}
       />
       <Tabs.Screen
         name="more"
         options={{
-          title: 'Más',
-          tabBarAccessibilityLabel: 'Más',
+          title: es.tabs.more,
+          tabBarAccessibilityLabel: es.tabs.more,
           tabBarIcon: ({ color }) => <TabGlyph glyph="⋯" color={color} />,
         }}
       />

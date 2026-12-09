@@ -19,7 +19,7 @@ export default function MoreScreen() {
         accessibilityRole="header"
         style={[theme.typography.title1, { color: theme.colors.text }]}
       >
-        Más
+        {es.tabs.more}
       </Text>
       <Button
         label={es.categories.open}

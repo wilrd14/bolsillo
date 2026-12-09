@@ -62,7 +62,8 @@ describe('Componentes UI base: estados, avisos y diálogos', () => {
     const alert = root.container.queryAll((node) => node.props.accessibilityRole === 'alert')[0];
     const action = root.container.queryAll((node) => node.props.accessibilityRole === 'button')[0];
 
-    expect(alert.props.accessibilityLabel).toBe('Sin conexión.');
+    // Con acción el contenedor no es accesible, para que VoiceOver alcance el botón.
+    expect(alert.props.accessible).toBe(false);
     expect(flattenStyle(alert.props.style).minHeight).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET);
     pressNode(action);
     expect(onAction).toHaveBeenCalledTimes(1);

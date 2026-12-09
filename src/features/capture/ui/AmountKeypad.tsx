@@ -119,7 +119,7 @@ export function AmountDisplay(props: {
         { backgroundColor: colors.surface, borderRadius: radii.card, padding: spacing.xl },
       ]}
     >
-      <Text style={[typography.amountLarge, { color }]}>
+      <Text numberOfLines={1} adjustsFontSizeToFit style={[typography.amountLarge, { color }]}>
         {sign} {props.entry === '' ? '0' : props.entry}
         <Text style={[typography.title2, { fontFamily: FONT_FAMILY.bold }]}> {props.currency}</Text>
       </Text>
