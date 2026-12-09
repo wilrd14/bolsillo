@@ -12,11 +12,13 @@ import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import type { AppErrorCode } from '@/core/errors';
 import { es } from '@/core/strings/es';
 import { DatabaseProvider } from '@/db/provider';
 import { AccountProvider } from '@/features/account';
 import { ReceiptScanProvider } from '@/features/receipt-scan';
-import { SettingsProvider, useSettings } from '@/features/settings';
+import { useRecurringStartup } from '@/features/recurring';
+import { SettingsProvider, useCurrency, useSettings } from '@/features/settings';
 import { ThemeProvider, Toast, useTheme } from '@/ui';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -67,6 +69,17 @@ function RootNavigator() {
 function ThemedApp({ children }: { children: ReactNode }) {
   const { theme } = useSettings();
   return <ThemeProvider preference={theme}>{children}</ThemeProvider>;
+}
+
+// Referencia estable: el hook la usa como dependencia. shortcut: sin destino de logs real, subir cuando exista.
+function logRecurringError(code?: AppErrorCode) {
+  console.warn('recurring startup failed', code);
+}
+
+/** Genera los movimientos recurrentes vencidos al abrir la app. */
+function RecurringStartup() {
+  useRecurringStartup(useCurrency(), logRecurringError);
+  return null;
 }
 
 /** Muestra un Toast cuando un aviso de presupuesto llega con la app en primer plano. */
@@ -126,6 +139,7 @@ export default function RootLayout() {
           <SettingsProvider>
             <ThemedApp>
               <ReceiptScanProvider>
+                <RecurringStartup />
                 <RootNavigator />
                 <ForegroundNotifications />
               </ReceiptScanProvider>
