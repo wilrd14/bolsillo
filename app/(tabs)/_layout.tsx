@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import {
   Pressable,
@@ -44,16 +45,26 @@ function CaptureTabButton({ onPress, accessibilityState }: CaptureButtonProps) {
   );
 }
 
-function TabGlyph({ glyph, color }: { readonly glyph: string; readonly color: ColorValue }) {
+type IconName = keyof typeof Ionicons.glyphMap;
+
+function TabIcon({
+  name,
+  focused,
+  color,
+}: {
+  readonly name: string;
+  readonly focused: boolean;
+  readonly color: ColorValue;
+}) {
   // Decorativo: el lector de pantalla solo debe leer la etiqueta de la pestaña.
   return (
-    <Text
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={[styles.glyph, { color }]}
-    >
-      {glyph}
-    </Text>
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Ionicons
+        name={(focused ? name : `${name}-outline`) as IconName}
+        size={24}
+        color={color as string}
+      />
+    </View>
   );
 }
 
@@ -93,7 +104,9 @@ export default function TabsLayout() {
           title: es.tabs.home,
           headerShown: false,
           tabBarAccessibilityLabel: es.tabs.home,
-          tabBarIcon: ({ color }) => <TabGlyph glyph="●" color={color} />,
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon name="home" focused={focused} color={color} />
+          ),
         }}
       />
       <Tabs.Screen
@@ -101,7 +114,9 @@ export default function TabsLayout() {
         options={{
           title: es.transactions.title,
           tabBarAccessibilityLabel: es.transactions.title,
-          tabBarIcon: ({ color }) => <TabGlyph glyph="≡" color={color} />,
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon name="list" focused={focused} color={color} />
+          ),
         }}
       />
       <Tabs.Screen
@@ -118,7 +133,9 @@ export default function TabsLayout() {
           title: es.budgets.title,
           headerShown: false,
           tabBarAccessibilityLabel: es.budgets.title,
-          tabBarIcon: ({ color }) => <TabGlyph glyph="◔" color={color} />,
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon name="pie-chart" focused={focused} color={color} />
+          ),
         }}
       />
       <Tabs.Screen
@@ -126,7 +143,9 @@ export default function TabsLayout() {
         options={{
           title: es.tabs.more,
           tabBarAccessibilityLabel: es.tabs.more,
-          tabBarIcon: ({ color }) => <TabGlyph glyph="⋯" color={color} />,
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon name="ellipsis-horizontal" focused={focused} color={color} />
+          ),
         }}
       />
     </Tabs>
@@ -153,8 +172,5 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.24,
     shadowRadius: 20,
     elevation: 8,
-  },
-  glyph: {
-    fontSize: 18,
   },
 });
