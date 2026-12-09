@@ -238,7 +238,7 @@ export function CategoriesScreen() {
                     key={icon}
                     onPress={() => setDraft((d) => ({ ...d, icon }))}
                     accessibilityRole="radio"
-                    accessibilityLabel={`${es.categories.icon} ${icon}`}
+                    accessibilityLabel={`${es.categories.icon} ${es.categories.iconNames[icon] ?? icon}`}
                     accessibilityState={{ selected }}
                     style={[
                       styles.option,
@@ -265,7 +265,7 @@ export function CategoriesScreen() {
                     key={color}
                     onPress={() => setDraft((d) => ({ ...d, color }))}
                     accessibilityRole="radio"
-                    accessibilityLabel={`${es.categories.color} ${color}`}
+                    accessibilityLabel={`${es.categories.color} ${es.categories.colorNames[color] ?? color}`}
                     accessibilityState={{ selected }}
                     style={[
                       styles.option,
