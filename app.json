@@ -7,7 +7,12 @@
     "scheme": "bolsillo",
     "userInterfaceStyle": "automatic",
     "android": {
-      "predictiveBackGestureEnabled": false
+      "package": "com.wilrd14.bolsillo",
+      "predictiveBackGestureEnabled": false,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0f766e"
+      }
     },
     "web": {
       "output": "static"
@@ -25,10 +30,37 @@
           "photosPermission": "Bolsillo accede a tus fotos solo para que elijas la factura que quieres escanear.",
           "microphonePermission": false
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#0f766e"
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "deploymentTarget": "16.4"
+          },
+          "android": {
+            "minSdkVersion": 24
+          }
+        }
       ]
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#f9f9ff"
+    },
+    "ios": {
+      "bundleIdentifier": "com.wilrd14.bolsillo",
+      "supportsTablet": false
     }
   }
 }
