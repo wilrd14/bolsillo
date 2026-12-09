@@ -68,5 +68,5 @@ it('erases everything, resets the settings and seeds the default categories agai
   await eraseAllData(db);
   expect(await loadSettings(db)).toEqual(DEFAULT_SETTINGS);
   const [row] = await db.getAllAsync<{ total: number }>('SELECT COUNT(*) AS total FROM category');
-  expect(row.total).toBe(3);
+  expect(row.total).toBe(16);
 });

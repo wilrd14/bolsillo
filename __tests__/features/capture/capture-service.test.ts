@@ -70,5 +70,5 @@ it('reseeds default categories only when the table is empty', async () => {
   await wipeLocalData(db);
   expect(await listCaptureCategories(db, 'expense')).toHaveLength(0);
   await ensureDefaultCategories(db);
-  expect(await listCaptureCategories(db, 'income')).toHaveLength(1);
+  expect(await listCaptureCategories(db, 'income')).toHaveLength(4);
 });
