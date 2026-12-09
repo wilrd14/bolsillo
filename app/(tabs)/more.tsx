@@ -29,6 +29,13 @@ export default function MoreScreen() {
         style={{ marginTop: theme.spacing.lg }}
       />
       <Button
+        label={es.recurring.open}
+        variant="secondary"
+        accessibilityHint={es.recurring.openHint}
+        onPress={() => router.push('/recurring')}
+        style={{ marginTop: theme.spacing.md }}
+      />
+      <Button
         label={es.account.open}
         variant="secondary"
         accessibilityHint={es.account.openHint}

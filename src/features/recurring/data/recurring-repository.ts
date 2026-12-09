@@ -54,6 +54,13 @@ export function createRecurringRepository(db: Database) {
         row.updated_at,
         row.id,
       ),
+    remove: (id: string, timestamp: string) =>
+      db.runAsync(
+        'UPDATE recurring_rule SET deleted_at = ?, updated_at = ? WHERE id = ?',
+        timestamp,
+        timestamp,
+        id,
+      ),
     async anchorDay(row: RecurringRule) {
       await db.runAsync(
         'INSERT INTO app_settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO NOTHING',

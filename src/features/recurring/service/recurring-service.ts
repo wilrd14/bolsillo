@@ -109,6 +109,13 @@ export function createRecurringService(
     return row;
   }
 
+  /** Borrado logico: la regla deja de generar y su aviso se cancela. */
+  async function deleteRule(id: unknown) {
+    const ruleId = validate(idSchema, id);
+    await withDatabaseTransaction(db, () => repository.remove(ruleId, toIsoUtc(clock())));
+    await reminders.replace(ruleId, null);
+  }
+
   /** Genera los vencimientos y encola sus movimientos dentro de la misma transaccion. */
   async function generateDue(input: unknown) {
     const currency = validate(currencySchema, input);
@@ -153,6 +160,7 @@ export function createRecurringService(
     createRule,
     updateRule,
     pauseRule: (id: unknown) => updateRule(id, { active: 0 }),
+    deleteRule,
     generateDue,
   };
 }

@@ -22,7 +22,7 @@ export function createExpoRecurringReminders(
       }
       await notifications.scheduleNotificationAsync({
         identifier,
-        content: { title: es.transactions.title },
+        content: { title: es.recurring.reminderTitle },
         trigger: { type: notifications.SchedulableTriggerInputTypes.DATE, date },
       });
     },
