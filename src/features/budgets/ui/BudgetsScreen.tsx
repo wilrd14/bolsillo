@@ -1,7 +1,8 @@
+import { useFocusEffect } from 'expo-router';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { formatMoney } from '@/core/money';
 import { es } from '@/core/strings/es';
@@ -26,6 +27,14 @@ export function BudgetsScreen() {
   // Alto de la barra de pestañas (app/(tabs)/_layout.tsx): minHeight del botón de captura + sm.
   const tabBarHeight = CAPTURE_BUTTON_SIZE + spacing.sm;
   const vm = useBudgets();
+  const { reload } = vm;
+
+  // Las pestañas siguen montadas: se recarga al volver para reflejar gastos nuevos.
+  useFocusEffect(
+    useCallback(() => {
+      void reload();
+    }, [reload]),
+  );
   const [editing, setEditing] = useState<'new' | string | null>(null);
   const [toDelete, setToDelete] = useState<BudgetProgress | null>(null);
 
@@ -45,6 +54,7 @@ export function BudgetsScreen() {
 
   // Al crear el primer presupuesto se pide el permiso de notificaciones; es opcional.
   const requestPermission = useNotificationPermission();
+  const [explainPermission, setExplainPermission] = useState(false);
 
   const handleSave = async (draft: BudgetDraft) => {
     const wasEmpty = vm.budgets.length === 0 && editingBudget === null;
@@ -52,8 +62,8 @@ export function BudgetsScreen() {
     if (ok) {
       setEditing(null);
       if (wasEmpty) {
-        // El fallo no invalida el presupuesto creado: notificaciones sin permiso siguen funcionando.
-        void requestPermission().catch(() => undefined);
+        // Primero se explica en español; el diálogo del sistema solo sale tras «Continuar».
+        setExplainPermission(true);
       }
     }
   };
@@ -211,6 +221,19 @@ export function BudgetsScreen() {
         keyExtractor={(item) => item.id}
         ListHeaderComponent={header}
         ListEmptyComponent={<EmptyState title={es.emptyBudgets} />}
+        ListFooterComponent={
+          vm.categories.length < 4 ? (
+            <Text
+              style={[
+                typography.secondary,
+                styles.centerText,
+                { color: colors.textMuted, padding: spacing.lg },
+              ]}
+            >
+              {es.budgets.expenseOnlyHint}
+            </Text>
+          ) : undefined
+        }
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           paddingTop: insets.top + spacing.lg,
@@ -248,6 +271,19 @@ export function BudgetsScreen() {
         saveError={vm.saveError}
         onSave={handleSave}
         onCancel={() => setEditing(null)}
+      />
+      <ConfirmDialog
+        visible={explainPermission}
+        title={es.budgets.notificationsTitle}
+        message={es.budgets.notificationsMessage}
+        confirmLabel={es.budgets.notificationsContinue}
+        cancelLabel={es.budgets.notificationsLater}
+        onConfirm={() => {
+          setExplainPermission(false);
+          // El fallo no invalida el presupuesto creado: sin permiso la app sigue funcionando.
+          void requestPermission().catch(() => undefined);
+        }}
+        onCancel={() => setExplainPermission(false)}
       />
       <ConfirmDialog
         visible={toDelete !== null}

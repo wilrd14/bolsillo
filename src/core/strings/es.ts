@@ -153,6 +153,7 @@ export const es = {
   budgets: {
     title: 'Presupuestos',
     eyebrow: 'Planificación',
+    expenseOnlyHint: 'Solo puedes presupuestar categorías de gasto. Crea más en Más → Categorías.',
     monthSelector: 'Seleccionar mes',
     totalMonth: 'Presupuesto total del mes',
     categories: 'Categorías',
@@ -171,6 +172,11 @@ export const es = {
     deleteBudget: 'Eliminar',
     deleteConfirmTitle: '¿Eliminar presupuesto?',
     deleteConfirmMessage: 'Desaparece el límite de esta categoría para este mes.',
+    notificationsTitle: '¿Activar avisos?',
+    notificationsMessage:
+      'Te avisamos cuando un presupuesto llegue al 80 % y al 100 %, y te recordamos tus gastos recurrentes. Puedes cambiarlo cuando quieras en los ajustes del teléfono.',
+    notificationsContinue: 'Continuar',
+    notificationsLater: 'Ahora no',
   },
   home: {
     greeting: 'Hola',

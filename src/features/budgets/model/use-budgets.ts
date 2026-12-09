@@ -121,6 +121,7 @@ export function useBudgets() {
     update: (id: string, draft: BudgetDraft) => run(() => updateBudget(db, id, draft)),
     delete: (id: string) => run(() => deleteBudget(db, id)),
     saveError,
+    reload,
     retry: () => {
       setStatus('loading');
       void reload();

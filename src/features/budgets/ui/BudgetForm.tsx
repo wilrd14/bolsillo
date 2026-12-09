@@ -97,6 +97,7 @@ export function BudgetForm({
           </View>
           <AmountInput
             kind="expense"
+            signless
             valueMinor={limitMinor}
             onChangeMinor={setLimitMinor}
             currency={currency}

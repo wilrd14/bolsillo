@@ -21,6 +21,8 @@ export interface AmountInputProps {
   /** false oculta la vista previa formateada (cuando el importe ya se muestra aparte). */
   readonly showPreview?: boolean;
   readonly testID?: string;
+  /** true muestra el importe sin signo ni color de gasto/ingreso (p. ej. un límite). */
+  readonly signless?: boolean;
 }
 
 function formatEditableMinor(amountMinor: number, currency: string, locale: string): string {
@@ -77,8 +79,12 @@ export function AmountInput(props: AmountInputProps) {
       ? rawText
       : formattedValue;
 
-  const sign = kind === 'expense' ? '-' : '+';
-  const accentColor = kind === 'expense' ? theme.colors.expense : theme.colors.income;
+  const sign = props.signless ? '' : kind === 'expense' ? '-' : '+';
+  const accentColor = props.signless
+    ? theme.colors.text
+    : kind === 'expense'
+      ? theme.colors.expense
+      : theme.colors.income;
   const formattedPreview = `${sign}${formatMoney(valueMinor, currency, locale)}`;
   const rowStyle = [
     styles.inputRow,
@@ -104,7 +110,9 @@ export function AmountInput(props: AmountInputProps) {
         <Text style={[theme.typography.label, { color: theme.colors.textMuted }]}>{label}</Text>
       ) : null}
       <View style={rowStyle}>
-        <Text style={[theme.typography.amountLarge, { color: accentColor }]}>{sign}</Text>
+        {sign ? (
+          <Text style={[theme.typography.amountLarge, { color: accentColor }]}>{sign}</Text>
+        ) : null}
         <TextInput
           testID={props.testID}
           value={displayText}

@@ -7,6 +7,7 @@ import { collectText, pressNode, renderWithTheme } from '../../../ui/test-utils'
 
 const mockList = jest.fn(async (..._args: unknown[]): Promise<unknown[]> => []);
 
+jest.mock('expo-router', () => ({ useFocusEffect: () => undefined }));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 34, left: 0, right: 0 }),
 }));
