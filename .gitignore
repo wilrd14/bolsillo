@@ -19,6 +19,17 @@ supabase/.env
 supabase/.branches/
 supabase/.temp/
 
+# Credenciales de EAS y de firma (nunca se suben)
+credentials.json
+*.jks
+*.keystore
+*.p8
+*.p12
+*.pem
+*.mobileprovision
+google-service-account*.json
+service-account*.json
+
 # Sistema y editores
 .DS_Store
 Thumbs.db
