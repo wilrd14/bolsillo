@@ -83,6 +83,51 @@ it.each([
   expect(queued).toHaveLength(dates.length);
 });
 
+function queuedRules() {
+  return sqlite
+    .prepare("SELECT op, payload FROM outbox WHERE entity = 'recurring_rule' ORDER BY rowid")
+    .all()
+    .map((row) => ({ op: row.op, payload: JSON.parse(String(row.payload)) }));
+}
+
+it('queues create, edit, pause and delete of a rule', async () => {
+  const recurring = service();
+  const created = await recurring.createRule(rule);
+  const edited = await recurring.updateRule(created.id, { amount_minor: 200 });
+  const paused = await recurring.pauseRule(created.id);
+  await recurring.deleteRule(created.id);
+  const deletedAt = new Date(now.getTime() + 3).toISOString();
+  expect(edited.updated_at).toBe(new Date(now.getTime() + 1).toISOString());
+  expect(paused.updated_at).toBe(new Date(now.getTime() + 2).toISOString());
+  expect(queuedRules()).toMatchObject([
+    { op: 'upsert', payload: { ...created, anchor_day: 31 } },
+    { op: 'upsert', payload: { ...edited, amount_minor: 200, active: 1, anchor_day: 31 } },
+    { op: 'upsert', payload: { ...paused, amount_minor: 200, active: 0, anchor_day: 31 } },
+    {
+      op: 'delete',
+      payload: { ...paused, deleted_at: deletedAt, updated_at: deletedAt, anchor_day: 31 },
+    },
+  ]);
+});
+
+it('rolls back a rule change if its outbox write fails', async () => {
+  const recurring = service();
+  const created = await recurring.createRule(rule);
+  sqlite.exec(`
+    CREATE TRIGGER fail_outbox BEFORE INSERT ON outbox
+    BEGIN SELECT RAISE(ABORT, 'outbox unavailable'); END;
+  `);
+  await expect(recurring.updateRule(created.id, { amount_minor: 200 })).rejects.toThrow(
+    'outbox unavailable',
+  );
+  await expect(recurring.pauseRule(created.id)).rejects.toThrow('outbox unavailable');
+  await expect(recurring.deleteRule(created.id)).rejects.toThrow('outbox unavailable');
+  await expect(recurring.createRule(rule)).rejects.toThrow('outbox unavailable');
+  expect(await recurring.listRules()).toEqual([created]);
+  expect(queuedRules()).toHaveLength(1);
+  expect(replace).toHaveBeenCalledTimes(1);
+});
+
 it('replaces reminders on edit and cancels them on pause', async () => {
   const recurring = service();
   const created = await recurring.createRule(rule);

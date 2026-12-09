@@ -43,6 +43,11 @@ async function validateCategory(db: Database, row: RecurringRule) {
   }
 }
 
+// La sincronización compara versiones, incluso cuando dos cambios ocurren en el mismo milisegundo.
+function nextVersion(row: RecurringRule, now: Date) {
+  return toIsoUtc(new Date(Math.max(now.getTime(), Date.parse(row.updated_at) + 1)));
+}
+
 /** Expone operaciones locales de reglas y el procesamiento al abrir la app. */
 export function createRecurringService(
   db: Database,
@@ -61,6 +66,12 @@ export function createRecurringService(
     });
   }
 
+  // El ancla viaja en el payload para que el servidor conserve el dia original del ciclo.
+  async function enqueueRule(row: RecurringRule) {
+    const payload = { ...row, anchor_day: await repository.anchorDay(row) };
+    await enqueueChange(db, 'recurring_rule', payload);
+  }
+
   async function createRule(input: unknown) {
     const parsed = validate(ruleSchema, input);
     const row = await withDatabaseTransaction(db, async () => {
@@ -77,6 +88,7 @@ export function createRecurringService(
       await validateCategory(db, row);
       await repository.insert(row);
       await repository.setAnchor(row);
+      await enqueueRule(row);
       return row;
     });
     await reconcileReminders(row.id);
@@ -94,7 +106,7 @@ export function createRecurringService(
         ...patch,
         active: patch.active ?? current.active,
         remind_days_before: patch.remind_days_before ?? current.remind_days_before,
-        updated_at: toIsoUtc(clock()),
+        updated_at: nextVersion(current, clock()),
       };
       if (row.category_id !== current.category_id || row.kind !== current.kind) {
         await validateCategory(db, row);
@@ -103,6 +115,7 @@ export function createRecurringService(
       if (row.next_due !== current.next_due || row.frequency !== current.frequency) {
         await repository.setAnchor(row);
       }
+      await enqueueRule(row);
       return row;
     });
     await reconcileReminders(row.id);
@@ -112,7 +125,13 @@ export function createRecurringService(
   /** Borrado logico: la regla deja de generar y su aviso se cancela. */
   async function deleteRule(id: unknown) {
     const ruleId = validate(idSchema, id);
-    await withDatabaseTransaction(db, () => repository.remove(ruleId, toIsoUtc(clock())));
+    await withDatabaseTransaction(db, async () => {
+      const current = await repository.find(ruleId);
+      if (!current) return;
+      const timestamp = nextVersion(current, clock());
+      await repository.remove(ruleId, timestamp);
+      await enqueueRule({ ...current, deleted_at: timestamp, updated_at: timestamp });
+    });
     await reminders.replace(ruleId, null);
   }
 
@@ -149,7 +168,9 @@ export function createRecurringService(
           }
           rule.next_due = advanceDue(rule, anchor);
         }
-        await repository.update({ ...rule, updated_at: timestamp });
+        const updated = { ...rule, updated_at: nextVersion(rule, now) };
+        await repository.update(updated);
+        await enqueueRule(updated);
       }
     });
     await reconcileReminders();
