@@ -95,6 +95,28 @@ describe('Componentes UI base: interacción y visualización', () => {
     act(() => root.unmount());
   });
 
+  it('TransactionRow pinta el ícono de la categoría y cae al punto si no es válido', () => {
+    const base = {
+      title: 'Taxi',
+      dateLabel: 'Hoy',
+      amountMinor: 500,
+      currency: 'USD',
+      kind: 'expense' as const,
+      categoryColor: '#0F766E',
+    };
+    const withIcon = renderWithTheme(<TransactionRow {...base} categoryIconName="car" />);
+    const isDot = (n: { props: { style?: unknown } }) => flattenStyle(n.props.style)?.width === 12;
+    expect(withIcon.container.queryAll(isDot)).toHaveLength(0);
+    expect(
+      withIcon.container.queryAll((n) => n.props.accessibilityElementsHidden === true).length,
+    ).toBeGreaterThan(0);
+    act(() => withIcon.unmount());
+
+    const fallback = renderWithTheme(<TransactionRow {...base} categoryIconName="no-existe" />);
+    expect(fallback.container.queryAll(isDot).length).toBeGreaterThan(0);
+    act(() => fallback.unmount());
+  });
+
   it('renderiza BudgetBar con color, texto de estado y barra accesible', () => {
     const root = renderWithTheme(
       <BudgetBar

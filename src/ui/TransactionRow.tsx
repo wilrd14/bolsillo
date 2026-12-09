@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -16,6 +17,8 @@ export interface TransactionRowProps {
   readonly kind: TransactionRowKind;
   readonly categoryColor: string;
   readonly categoryIcon?: ReactNode;
+  /** Identificador Ionicons guardado en la categoría; si no es válido se pinta el punto. */
+  readonly categoryIconName?: string | null;
   readonly hasAttachment?: boolean;
   readonly attachmentLabel?: string;
   readonly onPress?: () => void;
@@ -32,12 +35,17 @@ function TransactionRowContent(
     dateLabel,
     categoryColor,
     categoryIcon,
+    categoryIconName,
     hasAttachment,
     attachmentLabel = 'Adjunto',
     formattedAmount,
     amountColor,
   } = props;
   const theme = useTheme();
+  const iconName =
+    categoryIconName && categoryIconName in Ionicons.glyphMap
+      ? (categoryIconName as keyof typeof Ionicons.glyphMap)
+      : null;
 
   return (
     <>
@@ -52,7 +60,14 @@ function TransactionRowContent(
           },
         ]}
       >
-        {categoryIcon ?? <View style={[styles.badgeDot, { backgroundColor: categoryColor }]} />}
+        {categoryIcon ??
+          (iconName ? (
+            <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <Ionicons name={iconName} size={20} color={categoryColor} />
+            </View>
+          ) : (
+            <View style={[styles.badgeDot, { backgroundColor: categoryColor }]} />
+          ))}
       </View>
       <View style={styles.details}>
         <Text numberOfLines={1} style={[theme.typography.bodyMedium, { color: theme.colors.text }]}>

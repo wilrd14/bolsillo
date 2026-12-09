@@ -31,6 +31,7 @@ export interface LatestMovement {
   readonly title: string;
   readonly categoryName: string;
   readonly categoryColor: string | null;
+  readonly categoryIcon: string | null;
   readonly dateLabel: string;
 }
 
@@ -136,6 +137,7 @@ function useReportData(period: ReportPeriod, date: string, withLatest: boolean) 
           title: row.merchant || row.note || categoryName,
           categoryName,
           categoryColor: category?.color ?? null,
+          categoryIcon: category?.icon ?? null,
           dateLabel: formatDisplayDate(row.occurred_at),
         };
       }),

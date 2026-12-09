@@ -41,6 +41,7 @@ export type ListItem =
       title: string;
       categoryName: string;
       categoryColor: string | null;
+      categoryIcon: string | null;
       dateLabel: string;
     };
 
@@ -223,6 +224,7 @@ export function useTransactions() {
         title: row.merchant || row.note || categoryName,
         categoryName,
         categoryColor: category?.color ?? null,
+        categoryIcon: category?.icon ?? null,
         dateLabel: formatDisplayDate(row.occurred_at),
       });
     }

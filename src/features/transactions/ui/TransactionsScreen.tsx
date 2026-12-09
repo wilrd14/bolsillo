@@ -89,7 +89,9 @@ export function TransactionsScreen() {
         <View style={[styles.flex, styles.rowInner]}>
           <TransactionRow
             title={item.title}
-            subtitle={item.categoryName}
+            // Sin nota ni comercio el título ya es la categoría: no se repite.
+            subtitle={item.title === item.categoryName ? undefined : item.categoryName}
+            categoryIconName={item.categoryIcon}
             dateLabel={item.dateLabel}
             amountMinor={item.amountMinor}
             currency={item.currency}
