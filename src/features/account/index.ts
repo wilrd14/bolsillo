@@ -12,3 +12,4 @@ export { AccountProvider, useAccount, type AccountValue } from './model/account-
 export { useOnline } from './model/use-online';
 export { AccountScreen } from './ui/AccountScreen';
 export { RequireAccountNotice } from './ui/RequireAccountNotice';
+export { WelcomeScreen } from './ui/WelcomeScreen';

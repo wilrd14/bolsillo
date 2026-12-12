@@ -64,6 +64,9 @@ function RootNavigator() {
         <Stack.Screen name="categories" options={header(es.categories.title)} />
         <Stack.Screen name="recurring" options={header(es.recurring.title)} />
         <Stack.Screen name="account" options={header(es.account.title)} />
+        <Stack.Screen name="welcome" options={header(es.welcome.header)} />
+        <Stack.Screen name="terms" options={header(es.legal.termsTitle)} />
+        <Stack.Screen name="privacy" options={header(es.legal.privacyTitle)} />
         <Stack.Screen name="settings" options={header(es.settings.title)} />
         <Stack.Screen name="scan" options={header(es.scan.title)} />
         <Stack.Screen name="receipt-review" options={header(es.scan.reviewTitle)} />
