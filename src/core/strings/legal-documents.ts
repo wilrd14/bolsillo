@@ -2,8 +2,8 @@ import { LEGAL_CONSENT_VERSION } from '@/core/legal-consent';
 
 /**
  * Textos legales bilingües (T-039). El resto de la interfaz sigue en `es.ts`.
- * `[NOMBRE_LEGAL]`, `[PAIS_DOMICILIO]`, `[EMAIL_CONTACTO]` y `[REGION_SUPABASE]`
- * quedan visibles hasta que el titular los sustituya.
+ * `[NOMBRE_LEGAL]`, `[PAIS_DOMICILIO]` y `[EMAIL_CONTACTO]` quedan visibles
+ * hasta que el titular los sustituya. La región de Supabase es `us-east-1`.
  */
 export const LEGAL_LOCALES = ['es', 'en'] as const;
 export type LegalLocale = (typeof LEGAL_LOCALES)[number];
@@ -42,7 +42,7 @@ const termsEs: LegalDocument = {
       id: 'service',
       heading: 'Qué es el servicio',
       paragraphs: [
-        'Bolsillo sirve para anotar gastos e ingresos personales. Sin cuenta, los datos se quedan en el móvil. Con una cuenta opcional puedes respaldarlos y escanear facturas. Ese respaldo se aloja en Supabase, en la región [REGION_SUPABASE].',
+        'Bolsillo sirve para anotar gastos e ingresos personales. Sin cuenta, los datos se quedan en el móvil. Con una cuenta opcional puedes respaldarlos y escanear facturas. Ese respaldo se aloja en Supabase, en la región us-east-1.',
         'Bolsillo no se conecta a tu banco, no mueve dinero y no da asesoría financiera.',
       ],
     },
@@ -128,7 +128,7 @@ const privacyEs: LegalDocument = {
       id: 'hosting',
       heading: 'Dónde se alojan',
       paragraphs: [
-        'La copia de respaldo y las fotos en la nube usan Supabase en la región [REGION_SUPABASE]. Cada fila y cada foto solo son accesibles para tu usuario.',
+        'La copia de respaldo y las fotos en la nube usan Supabase en la región us-east-1. Cada fila y cada foto solo son accesibles para tu usuario.',
       ],
     },
     {
@@ -191,7 +191,7 @@ const termsEn: LegalDocument = {
       id: 'service',
       heading: 'What the service is',
       paragraphs: [
-        'Bolsillo is for tracking personal expenses and income. Without an account, data stays on the phone. An optional account lets you back it up and scan receipts. That backup is hosted on Supabase in the region [REGION_SUPABASE].',
+        'Bolsillo is for tracking personal expenses and income. Without an account, data stays on the phone. An optional account lets you back it up and scan receipts. That backup is hosted on Supabase in the region us-east-1.',
         'Bolsillo does not connect to your bank, does not move money, and does not give financial advice.',
       ],
     },
@@ -277,7 +277,7 @@ const privacyEn: LegalDocument = {
       id: 'hosting',
       heading: 'Where data is hosted',
       paragraphs: [
-        'The backup copy and cloud photos use Supabase in the region [REGION_SUPABASE]. Each row and each photo is accessible only to your user.',
+        'The backup copy and cloud photos use Supabase in the region us-east-1. Each row and each photo is accessible only to your user.',
       ],
     },
     {

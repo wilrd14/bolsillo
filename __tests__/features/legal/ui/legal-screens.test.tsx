@@ -5,12 +5,7 @@ import { LegalDocumentScreen } from '@/features/legal';
 
 import { collectText, pressNode, renderWithTheme } from '../../../ui/test-utils';
 
-const PLACEHOLDERS = [
-  '[NOMBRE_LEGAL]',
-  '[PAIS_DOMICILIO]',
-  '[EMAIL_CONTACTO]',
-  '[REGION_SUPABASE]',
-] as const;
+const PLACEHOLDERS = ['[NOMBRE_LEGAL]', '[PAIS_DOMICILIO]', '[EMAIL_CONTACTO]'] as const;
 
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
@@ -31,6 +26,8 @@ it('shows Spanish terms for a natural person, with age 16 and placeholders', () 
   expect(text).toContain('persona natural');
   expect(text).toContain('16');
   for (const token of PLACEHOLDERS) expect(text).toContain(token);
+  expect(text).toContain('us-east-1');
+  expect(text).not.toContain('[REGION_SUPABASE]');
   expect(
     root.container.queryAll((n) => n.props.accessibilityRole === 'header').length,
   ).toBeGreaterThan(1);
@@ -47,6 +44,8 @@ it('switches the terms to English without dropping the placeholders', () => {
   expect(text).toContain('16');
   expect(text).not.toContain('persona natural');
   for (const token of PLACEHOLDERS) expect(text).toContain(token);
+  expect(text).toContain('us-east-1');
+  expect(text).not.toContain('[REGION_SUPABASE]');
   act(() => root.unmount());
 });
 
@@ -57,6 +56,8 @@ it('shows the Spanish privacy policy with the same operator placeholders', () =>
   expect(text).toContain('persona natural');
   expect(text).toContain('16');
   for (const token of PLACEHOLDERS) expect(text).toContain(token);
+  expect(text).toContain('us-east-1');
+  expect(text).not.toContain('[REGION_SUPABASE]');
   act(() => root.unmount());
 });
 
@@ -69,5 +70,7 @@ it('switches the privacy policy to English', () => {
   expect(text).toContain('16');
   expect(text).not.toContain('persona natural');
   for (const token of PLACEHOLDERS) expect(text).toContain(token);
+  expect(text).toContain('us-east-1');
+  expect(text).not.toContain('[REGION_SUPABASE]');
   act(() => root.unmount());
 });
