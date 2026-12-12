@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-11-28 · **Ejecutor:** subagente qa-tester de Claude (fallback tras tres intentos de OpenCode)
 **Repetir:** `powershell -NoProfile -ExecutionPolicy Bypass -File e2e\security\audit.ps1 [-Rebuild] [-Live]`
-(`-Rebuild` reconstruye `dist/`; `-Live` consulta privilegios en Postgres local con Docker). No imprime valores de secretos, solo archivo:línea.
+(`-Rebuild` reconstruye `dist/` y cierra H5; `-Live` ejecuta la negación real de H7 en Postgres local). No imprime valores de secretos, solo archivo:línea, `iss`, `ref`, `role` y `exp`. Procedimiento listo para Williams: [RUNBOOK-H5-H7.md](./RUNBOOK-H5-H7.md).
 
 ## Resumen
 
@@ -46,7 +46,7 @@ Las 7 tablas tienen `enable row level security` y `revoke all` a public, anon y 
 - Storage: bucket `receipts` privado; `receipts_own_folder` exige `bucket_id='receipts'` y primera carpeta = `auth.uid()` en `using` y `with check`; `scan-receipt` exige `storage_path = <userId>/<receiptId>.jpg` (`handler.ts:59`).
 - `increment_scan_usage` (dos sobrecargas): `revoke execute` a public/anon/authenticated, `grant` solo a `service_role` (`...010000:211-213`, `...030000:466-468`).
 - **H6:** `scan_receipt_charge` (`...030000:432`) es la séptima tabla; la documentación habla de 6.
-- **H7:** `supabase/tests/rls-two-users.sql:332-425` concede `scan_usage` a `authenticated` temporalmente y lo revoca; no prueba la negación en el esquema real. **Recomendación:** ejecutar `audit.ps1 -Live` con Docker (`has_table_privilege`/`has_function_privilege` deben dar `false`) o añadir el caso a `supabase/tests/`.
+- **H7:** `supabase/tests/rls-two-users.sql` concedía `scan_usage` a `authenticated` y no probaba la negación en el esquema real. **Cierre:** el esquema de las migraciones ya revoca `anon`, `authenticated` y `public`; no hizo falta otra migración. La negación queda fija en `__tests__/security/scan-usage-privileges.test.ts`, en `supabase/tests/scan-usage-privileges.sql` y en un `ROLLBACK` del bloque temporal. Williams la confirma con `audit.ps1 -Live` ([RUNBOOK-H5-H7.md](./RUNBOOK-H5-H7.md)).
 
 ## 4. Logs
 
@@ -67,3 +67,13 @@ No se consultó Postgres en vivo (`-Live` pendiente, sin contenedores `supabase_
 - [x] Cubre cada punto de la descripción con evidencia.
 - [x] Sin críticos abiertos; H1 y H2 se reportan al orquestador para asignarlos.
 - [x] Scripts repetibles (`audit.ps1`, comprobado con Windows PowerShell 5.1).
+
+## Cierre técnico H5 y H7
+
+El detalle, los comandos y los criterios PASS/FAIL están en [RUNBOOK-H5-H7.md](./RUNBOOK-H5-H7.md). Resumen:
+
+- **H5.** `-Rebuild` construye `dist/` con la clave `anon` del proyecto real (pública por diseño) y falla si ios o android no traen un JWT `role=anon`, si el rol es otro, o si aparece `service_role` o `sk-ant`. Williams confirma que el `ref` impreso es el del proyecto real. El script no imprime la clave.
+- **H7.** Las migraciones ya niegan `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `TRUNCATE`, `REFERENCES`, `TRIGGER` y `MAINTAIN` (si existe) a `anon`, `authenticated` y `PUBLIC` sobre `scan_usage` y `scan_receipt_charge`, y `EXECUTE` sobre las dos firmas de `increment_scan_usage`. Las políticas de esas tablas son solo `to service_role`. `-Live` deja de omitir la prueba si no hay Docker: sin contenedor `supabase_db` el resultado es FAIL.
+
+- [ ] Williams: `audit.ps1 -Rebuild` (H5)
+- [ ] Williams: `audit.ps1 -Live` (H7)

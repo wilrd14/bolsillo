@@ -4,6 +4,10 @@
 -- Comando de ejecución (repo raíz):
 --   docker exec -i supabase_db_bolsillo psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/tests/rls-two-users.sql
 --
+-- H7 (acceso real de anon/authenticated a scan_usage) se comprueba antes y
+-- después del bloque temporal. La negación completa, con DELETE/TRUNCATE y
+-- EXECUTE, está en supabase/tests/scan-usage-privileges.sql (audit.ps1 -Live).
+--
 -- auth.uid() lee request.jwt.claim.sub; con psql lo establecemos con
 -- SET antes de cada grupo de comprobaciones.
 -- El script falla con ON_ERROR_STOP si falta RLS y dice claramente
@@ -332,8 +336,37 @@ select count(*) as a_presupuestos_propios_visibles from budget where id = 'eb38d
 -- scan_usage (diseño: solo service_role)
 -- -------------------------------------------------------------------
 \echo '=== scan_usage ==='
-\echo 'nota: scan_usage es de diseño solo para service_role; se concede a authenticated y se crean políticas temporalmente (rls_test_*) para ejercer RLS con dos usuarios, y se revocan y dropean despues'
+\echo 'H7: primero se exige el esquema real (sin grants de cliente). El bloque siguiente concede acceso solo dentro de una transaccion que termina en ROLLBACK.'
 reset role;
+
+create or replace function pg_temp.h7_assert_denied()
+returns void
+language plpgsql
+set search_path = ''
+as $h7$
+declare
+  role_name text;
+  priv text;
+begin
+  foreach role_name in array array['anon', 'authenticated'] loop
+    foreach priv in array array['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER'] loop
+      if pg_catalog.has_table_privilege(role_name, 'public.scan_usage', priv)
+         or pg_catalog.has_table_privilege(role_name, 'public.scan_receipt_charge', priv) then
+        raise exception 'H7 FAIL: % tiene % sobre scan_usage o scan_receipt_charge', role_name, priv;
+      end if;
+    end loop;
+    if pg_catalog.has_function_privilege(role_name, 'public.increment_scan_usage(date,integer,uuid)', 'EXECUTE')
+       or pg_catalog.has_function_privilege(role_name, 'public.increment_scan_usage(date,integer,uuid,uuid)', 'EXECUTE') then
+      raise exception 'H7 FAIL: % puede ejecutar increment_scan_usage', role_name;
+    end if;
+  end loop;
+  raise notice 'ok: H7 anon y authenticated no tienen acceso directo a scan_usage';
+end
+$h7$;
+
+select pg_temp.h7_assert_denied();
+
+begin;
 grant select, insert, update, delete on scan_usage to authenticated;
 create policy rls_test_select on scan_usage for select to authenticated
      using (user_id = (select auth.uid()));
@@ -416,12 +449,9 @@ end $$;
 set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
 select count(*) as a_scan_propios_visibles from scan_usage where user_id = '11111111-1111-1111-1111-111111111111';
 
-\echo '=== devolviendo grants y políticas temporales de scan_usage ==='
+\echo '=== revirtiendo grants temporales de scan_usage ==='
 reset role;
-drop policy rls_test_select on scan_usage;
-drop policy rls_test_insert on scan_usage;
-drop policy rls_test_update on scan_usage;
-drop policy rls_test_delete on scan_usage;
-revoke select, insert, update, delete on scan_usage from authenticated;
+rollback;
+select pg_temp.h7_assert_denied();
 
 \echo 'RLS dos usuarios: T-028 finalizada sin hallazgos (ver notas en el reporte).'

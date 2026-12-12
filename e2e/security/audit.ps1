@@ -1,9 +1,12 @@
 # Auditoria de seguridad y privacidad de Bolsillo (T-031).
 # Compatible con Windows PowerShell 5.1 (solo ASCII, sin &&). Solo lee; no modifica codigo.
 # Uso:  powershell -NoProfile -ExecutionPolicy Bypass -File e2e\security\audit.ps1 [-Rebuild] [-Live]
-#   -Rebuild  ejecuta `npm run build` antes de escanear dist/ (si no, usa el dist/ existente y muestra su fecha)
-#   -Live     ademas consulta los privilegios reales en el Postgres local de Supabase (requiere `supabase start`)
-# Salida: codigo 0 sin hallazgos bloqueantes; 1 si hay secretos en src/, app/, supabase/functions o dist/.
+#   -Rebuild  ejecuta `npm run build` y exige un JWT role=anon en los bundles ios y android (H5).
+#             No imprime la clave. Confirme iss y ref en la salida (ver RUNBOOK-H5-H7.md).
+#   -Live     ejecuta supabase/tests/scan-usage-privileges.sql en el Postgres local (H7).
+#             Sin exactamente un contenedor supabase_db, -Live falla: no se omite.
+# Salida: codigo 0 sin hallazgos bloqueantes; 1 si hay secretos, H5 o H7 no pasan.
+# Procedimiento: e2e/security/RUNBOOK-H5-H7.md
 param([switch]$Rebuild, [switch]$Live)
 $ErrorActionPreference = 'Continue'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
@@ -55,6 +58,10 @@ if ($Rebuild) {
     Write-Host 'Ejecutando npm run build ...'
     & npm run build 2>&1 | Select-Object -Last 8 | ForEach-Object { Write-Host "  $_" }
     Write-Host ('  npm run build exit code: ' + $LASTEXITCODE)
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host '  H5 FAIL: npm run build no termino en 0'
+        $blocking++
+    }
 }
 $dist = Join-Path $root 'dist'
 if (-not (Test-Path $dist)) {
@@ -72,14 +79,34 @@ if (-not (Test-Path $dist)) {
         if ($h.Count -gt 0) { $blocking++ }
     }
     # JWT: se decodifica solo el payload (claims) y se acepta unicamente role=anon (clave publica por diseno).
+    # ref identifica el proyecto; no es un secreto. Nunca se imprime el token.
+    $h5Ios = $false
+    $h5Android = $false
     foreach ($f in ($df | Where-Object { $_.Extension -in '.hbc', '.js' })) {
         $text = [System.Text.Encoding]::GetEncoding(28591).GetString([System.IO.File]::ReadAllBytes($f.FullName))
+        $relPath = Rel $f.FullName
         foreach ($m in [regex]::Matches($text, 'eyJ[A-Za-z0-9_-]{10,}\.([A-Za-z0-9_-]{10,})\.')) {
             $b = $m.Groups[1].Value.Replace('-', '+').Replace('_', '/')
             while ($b.Length % 4) { $b += '=' }
             $claims = [System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b)) | ConvertFrom-Json
-            $verdict = if ($claims.role -eq 'anon') { 'OK (anon, publica por diseno)' } else { 'BLOQUEANTE'; $blocking++ }
-            Write-Host ("  JWT en {0}: iss={1} role={2} exp={3} -> {4}" -f (Rel $f.FullName), $claims.iss, $claims.role, $claims.exp, $verdict)
+            if ($claims.role -eq 'anon') {
+                $verdict = 'OK (anon, publica por diseno)'
+                if ($relPath -match '(^|/)ios/') { $h5Ios = $true }
+                if ($relPath -match '(^|/)android/') { $h5Android = $true }
+            } else {
+                $verdict = 'BLOQUEANTE'
+                $blocking++
+            }
+            $refClaim = if ($claims.ref) { [string]$claims.ref } else { '-' }
+            Write-Host ("  JWT en {0}: iss={1} ref={2} role={3} exp={4} -> {5}" -f $relPath, $claims.iss, $refClaim, $claims.role, $claims.exp, $verdict)
+        }
+    }
+    if ($Rebuild) {
+        if (-not $h5Ios -or -not $h5Android) {
+            Write-Host '  H5 FAIL: -Rebuild exige un JWT role=anon en el bundle de ios y en el de android'
+            $blocking++
+        } else {
+            Write-Host '  H5 PASS: ios y android incluyen un JWT role=anon. Confirme que ref es el del proyecto real. El script no imprime la clave.'
         }
     }
 }
@@ -123,9 +150,24 @@ Write-Host '  Storage:'
 Section '5. scan_usage / increment_scan_usage: acceso de authenticated'
 $ok = $true
 foreach ($t in 'scan_usage', 'scan_receipt_charge') {
-    $toAuth = [regex]::IsMatch($sql, 'grant [a-z, ]+ on public\.' + $t + ' to (authenticated|anon|public)')
+    $toAuth = [regex]::IsMatch($sql, 'grant [a-z, ]+ on (table )?public\.' + $t + ' to [a-z, ]*(authenticated|anon|public)\b')
     Write-Host ("  grant de tabla {0} a authenticated/anon/public: {1}" -f $t, $toAuth)
     if ($toAuth) { $ok = $false }
+    $pols = [regex]::Matches($sql, 'create policy \w+ on public\.' + $t + ' for \w+ to ([a-z, ]+)')
+    foreach ($p in $pols) {
+        if ($p.Groups[1].Value -match '\b(authenticated|anon|public)\b') {
+            Write-Host ('  politica de cliente en {0}: {1}' -f $t, $p.Groups[1].Value.Trim())
+            $ok = $false
+        }
+    }
+    if ([regex]::IsMatch($sql, 'create policy \w+ on public\.' + $t + ' for \w+\s+(using|with)\b')) {
+        Write-Host ('  politica sin TO en {0} (equivale a PUBLIC)' -f $t)
+        $ok = $false
+    }
+}
+if ([regex]::IsMatch($sql, 'grant [a-z, ]+ on all tables in schema public to [a-z, ]*(authenticated|anon|public)\b')) {
+    Write-Host '  grant de todas las tablas de public a un rol cliente'
+    $ok = $false
 }
 $fnGrants = [regex]::Matches($sql, 'grant execute on function public\.increment_scan_usage\(([^)]*)\) to (\w+)') | ForEach-Object { $_.Groups[1].Value + ' -> ' + $_.Groups[2].Value }
 $fnRevokes = [regex]::Matches($sql, '(?s)revoke execute on function public\.increment_scan_usage\(([^)]*)\)\s+from ([\w, ]+);') | ForEach-Object { $_.Groups[1].Value + ' revoke from ' + $_.Groups[2].Value.Trim() }
@@ -133,14 +175,37 @@ Write-Host '  grant execute increment_scan_usage:'; $fnGrants | ForEach-Object {
 Write-Host '  revoke execute increment_scan_usage:'; $fnRevokes | ForEach-Object { Write-Host "      $_" }
 if ($fnGrants | Where-Object { $_ -notmatch '-> service_role$' }) { $ok = $false }
 if (@($fnRevokes).Count -lt 2) { $ok = $false }
-Write-Host ('  Resultado estatico: ' + $(if ($ok) { 'authenticated NO tiene acceso (solo service_role)' } else { 'REVISAR: hay acceso inesperado' }))
+Write-Host ('  H7 estatico: ' + $(if ($ok) { 'PASS' } else { 'FAIL' }))
 if (-not $ok) { $blocking++ }
 if ($Live) {
-    $c = (docker ps --filter 'name=supabase_db' --format '{{.Names}}' | Select-Object -First 1)
-    if (-not $c) { Write-Host '  -Live: no hay contenedor supabase_db (ejecute supabase start). Omitido.' }
-    else {
-        $q = "select has_table_privilege('authenticated','public.scan_usage','select,insert,update,delete') as tabla_scan_usage, has_function_privilege('authenticated','public.increment_scan_usage(date,integer,uuid)','execute') as fn3, has_function_privilege('authenticated','public.increment_scan_usage(date,integer,uuid,uuid)','execute') as fn4;"
-        docker exec $c psql -U postgres -c $q
+    $names = @()
+    try {
+        $names = @(docker ps --filter 'name=supabase_db' --format '{{.Names}}' 2>$null | Where-Object { $_ })
+    } catch {
+        $names = @()
+    }
+    $sqlPath = Join-Path $root 'supabase\tests\scan-usage-privileges.sql'
+    if ($names.Count -ne 1) {
+        Write-Host ('  H7 live: FAIL (se esperaba 1 contenedor supabase_db y hay ' + $names.Count + '; ejecute supabase start)')
+        $blocking++
+    } elseif (-not (Test-Path $sqlPath)) {
+        Write-Host '  H7 live: FAIL (falta supabase/tests/scan-usage-privileges.sql)'
+        $blocking++
+    } else {
+        $db = [string]$names[0]
+        Write-Host ('  H7 live: contenedor ' + $db)
+        $psql = 'docker exec -i ' + $db + ' psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < "' + $sqlPath + '"'
+        if ($env:OS -eq 'Windows_NT') {
+            cmd.exe /d /c $psql
+        } else {
+            & bash -lc $psql
+        }
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host '  H7 live: FAIL'
+            $blocking++
+        } else {
+            Write-Host '  H7 live: PASS'
+        }
     }
 }
 
