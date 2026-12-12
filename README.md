@@ -124,19 +124,32 @@ supabase db reset   # aplica las migraciones desde cero
 
 ## 🗺️ Estado del proyecto
 
-Bolsillo está **en desarrollo activo**.
+Bolsillo está **en desarrollo activo**. En `main` ya está el alcance construido de **T-001 a T-053**: se puede anotar, revisar, presupuestar y escanear en el dispositivo, con respaldo opcional.
 
-- [x] Esqueleto de la app, tooling y estructura por funcionalidades
+### Ya en `main`
+
+- [x] Esqueleto de la app, tooling, TypeScript estricto y estructura por funcionalidades
 - [x] Núcleo compartido: dinero, fechas, errores y cadenas
 - [x] Base SQLite local, migraciones y repositorios
-- [x] Tema claro/oscuro, componentes base y navegación por pestañas
-- [x] Esquema Postgres con RLS y bucket privado
-- [ ] Captura rápida, lista de movimientos y categorías
-- [ ] Presupuestos, alertas y gastos recurrentes
-- [ ] Resumen visual
-- [ ] Escaneo de facturas
-- [ ] Cuenta y sincronización
-- [ ] Accesibilidad, pruebas e2e y publicación
+- [x] Tema claro/oscuro, componentes base, icono, splash y navegación por pestañas
+- [x] Esquema Postgres con RLS, bucket privado de facturas y cupo de escaneos
+- [x] Captura rápida, lista, detalle, edición y borrado de movimientos
+- [x] Categorías predefinidas y personalizadas, con icono y color
+- [x] Presupuestos mensuales y avisos al 80 % y al 100 %
+- [x] Gastos recurrentes, con alta al abrir la app y recordatorio local
+- [x] Inicio y resumen visual por categoría, semana o mes
+- [x] Escaneo de facturas (cámara o galería), revisión y cola sin conexión
+- [x] Borrado de la foto al descartar un escaneo, al eliminar el movimiento y al borrar los datos del móvil
+- [x] Cuenta opcional, sincronización y eliminación de cuenta
+- [x] Ajustes de tema, conversión de moneda y tasa sugerida
+- [x] Edge Functions `scan-receipt`, `exchange-rate` y `delete-account`
+- [x] Accesibilidad de base y pruebas de servicios, de interfaz y de RLS
+
+### Fase posterior
+
+- [ ] Términos al crear la cuenta (el registro sigue siendo solo correo y contraseña)
+- [ ] Flujos e2e con Maestro
+- [ ] Publicación en App Store y Play Store
 
 ## 🤝 Cómo se desarrolla
 
