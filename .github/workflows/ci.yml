@@ -44,3 +44,4 @@ jobs:
 
       - run: deno test --allow-read --config supabase/functions/scan-receipt/deno.json supabase/functions/scan-receipt
       - run: deno test --allow-read --config supabase/functions/delete-account/deno.json supabase/functions/delete-account
+      - run: deno test --allow-read --config supabase/functions/exchange-rate/deno.json supabase/functions/exchange-rate
