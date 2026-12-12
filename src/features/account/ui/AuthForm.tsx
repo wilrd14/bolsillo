@@ -1,21 +1,36 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { createLegalConsent } from '@/core/legal-consent';
 import { es } from '@/core/strings/es';
 import { Banner, Button, MIN_TOUCH_TARGET, useTheme } from '@/ui';
 
 import { validateCredentials, type AuthMode, type CredentialErrors } from '../model/credentials';
 import { useAccount } from '../model/account-provider';
+import { ConsentAcceptance } from './ConsentAcceptance';
 
-/** Formularios de inicio y de registro con correo y contraseña (los términos llegarán en T-038). */
-export function AuthForm() {
+export interface AuthFormProps {
+  readonly initialMode?: AuthMode;
+  /** Si está definido, «Crea una» navega a la bienvenida en lugar de cambiar el formulario. */
+  readonly onCreateAccount?: () => void;
+  readonly showIntro?: boolean;
+}
+
+/** Formularios de inicio y de registro. El alta exige aceptar los textos legales. */
+export function AuthForm({
+  initialMode = 'login',
+  onCreateAccount,
+  showIntro = true,
+}: AuthFormProps) {
   const { colors, spacing, radii, typography } = useTheme();
   const account = useAccount();
-  const [mode, setMode] = useState<AuthMode>('login');
+  const [mode, setMode] = useState<AuthMode>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [visible, setVisible] = useState(false);
+  const [accepted, setAccepted] = useState(false);
   const [errors, setErrors] = useState<CredentialErrors>({});
+  const [consentError, setConsentError] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -23,12 +38,16 @@ export function AuthForm() {
 
   const submit = async () => {
     const found = validateCredentials(mode, { email, password });
+    const missingConsent = register && !accepted;
     setErrors(found);
+    setConsentError(missingConsent ? es.account.consentRequired : null);
     setFailure(null);
     setNotice(null);
-    if (found.email || found.password) return;
+    if (found.email || found.password || missingConsent) return;
     setBusy(true);
-    const result = await (register ? account.signUp : account.signIn)(email, password);
+    const result = await (register
+      ? account.signUp(email, password, createLegalConsent())
+      : account.signIn(email, password));
     setBusy(false);
     if (!result.ok) setFailure(result.message);
     else if (result.needsConfirmation) {
@@ -52,7 +71,9 @@ export function AuthForm() {
       <Text accessibilityRole="header" style={[typography.title1, { color: colors.text }]}>
         {register ? es.account.registerTitle : es.account.loginTitle}
       </Text>
-      <Text style={[typography.body, { color: colors.textMuted }]}>{es.account.intro}</Text>
+      {showIntro ? (
+        <Text style={[typography.body, { color: colors.textMuted }]}>{es.account.intro}</Text>
+      ) : null}
       {notice ? <Banner message={notice} variant="info" /> : null}
       {failure ? <Banner message={failure} variant="error" /> : null}
 
@@ -110,10 +131,23 @@ export function AuthForm() {
         </Text>
       ) : null}
 
+      {register ? (
+        <ConsentAcceptance
+          accepted={accepted}
+          error={consentError}
+          onChange={(next) => {
+            setAccepted(next);
+            if (next) setConsentError(null);
+          }}
+        />
+      ) : null}
+
       <Button
         label={register ? es.account.register : es.account.login}
         onPress={() => void submit()}
         loading={busy}
+        disabled={register && !accepted}
+        accessibilityHint={register && !accepted ? es.account.consentRequired : undefined}
         style={{ marginTop: spacing.sm }}
       />
       <Button
@@ -121,8 +155,13 @@ export function AuthForm() {
         variant="text"
         disabled={busy}
         onPress={() => {
+          if (!register && onCreateAccount) {
+            onCreateAccount();
+            return;
+          }
           setMode(register ? 'login' : 'register');
           setErrors({});
+          setConsentError(null);
           setFailure(null);
         }}
       />

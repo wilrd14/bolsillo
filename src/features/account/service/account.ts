@@ -1,11 +1,13 @@
 import { z } from 'zod';
 
 import { AppError } from '@/core/errors';
+import { legalConsentSchema, type LegalConsent } from '@/core/legal-consent';
 
 const credentials = z.object({ email: z.email(), password: z.string().min(1) });
+const registration = credentials.extend({ consent: legalConsentSchema });
 
 export interface AccountRemote {
-  register(email: string, password: string): Promise<void>;
+  register(email: string, password: string, consent: LegalConsent): Promise<void>;
   login(email: string, password: string): Promise<void>;
   logout(): Promise<void>;
   deleteAccount(): Promise<void>;
@@ -22,8 +24,10 @@ export function createAccountService(remote: AccountRemote, wipeLocalData: () =>
 
   return {
     async register(input: unknown) {
-      const { email, password } = parse(input);
-      await remote.register(email, password);
+      const result = registration.safeParse(input);
+      if (!result.success) throw new AppError('VALIDATION', 'Invalid registration');
+      const { email, password, consent } = result.data;
+      await remote.register(email, password, consent);
     },
     async login(input: unknown) {
       const { email, password } = parse(input);

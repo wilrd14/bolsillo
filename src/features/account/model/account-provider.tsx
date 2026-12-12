@@ -13,6 +13,7 @@ import {
 import { AppState } from 'react-native';
 
 import { AppError } from '@/core/errors';
+import type { LegalConsent } from '@/core/legal-consent';
 import { es } from '@/core/strings/es';
 import { useDatabase } from '@/db/provider';
 import { ensureDefaultCategories } from '@/db/seed-categories';
@@ -41,7 +42,7 @@ export interface AccountValue {
   /** La base local pertenece a otra cuenta: no se sincroniza hasta decidir. */
   readonly conflict: boolean;
   signIn(email: string, password: string): Promise<AccountResult>;
-  signUp(email: string, password: string): Promise<AccountResult>;
+  signUp(email: string, password: string, consent: LegalConsent): Promise<AccountResult>;
   signOut(): Promise<AccountResult>;
   deleteAccount(): Promise<AccountResult>;
   syncNow(): Promise<void>;
@@ -193,12 +194,18 @@ export function AccountProvider({ children }: { readonly children: ReactNode }) 
   }, [status, syncNow]);
 
   const authenticate = useCallback(
-    async (mode: 'login' | 'register', mail: string, password: string): Promise<AccountResult> => {
+    async (
+      mode: 'login' | 'register',
+      mail: string,
+      password: string,
+      consent?: LegalConsent,
+    ): Promise<AccountResult> => {
       if (!accounts || !client) return { ok: false, message: es.account.unavailable };
       try {
         if (!(await isOnline())) throw new AppError('OFFLINE', 'No connection');
-        const input = { email: mail.trim(), password };
-        await (mode === 'login' ? accounts.login(input) : accounts.register(input));
+        const email = mail.trim();
+        if (mode === 'login') await accounts.login({ email, password });
+        else await accounts.register({ email, password, consent });
         const { data } = await client.auth.getSession();
         applySession(data.session);
         return { ok: true, needsConfirmation: data.session === null };
@@ -226,7 +233,7 @@ export function AccountProvider({ children }: { readonly children: ReactNode }) 
       sync,
       conflict,
       signIn: (mail, password) => authenticate('login', mail, password),
-      signUp: (mail, password) => authenticate('register', mail, password),
+      signUp: (mail, password, consent) => authenticate('register', mail, password, consent),
       async signOut() {
         if (!accounts || !client) return fail;
         try {

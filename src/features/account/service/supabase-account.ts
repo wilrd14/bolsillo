@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { AppError } from '@/core/errors';
+import { LEGAL_CONSENT_METADATA_KEYS } from '@/core/legal-consent';
 
 import type { AccountRemote } from './account';
 
@@ -14,7 +15,19 @@ export function createSupabaseAccount(
   }
 
   return {
-    register: (email, password) => check(client.auth.signUp({ email, password })),
+    register: (email, password, consent) =>
+      check(
+        client.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              [LEGAL_CONSENT_METADATA_KEYS.version]: consent.version,
+              [LEGAL_CONSENT_METADATA_KEYS.acceptedAt]: consent.acceptedAt,
+            },
+          },
+        }),
+      ),
     login: (email, password) => check(client.auth.signInWithPassword({ email, password })),
     logout: () => check(client.auth.signOut()),
     deleteAccount: () => check(client.functions.invoke('delete-account', { method: 'POST' })),

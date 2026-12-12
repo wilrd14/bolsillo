@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { act } from 'react';
 
 import { es } from '@/core/strings/es';
@@ -82,11 +83,11 @@ it('validates the form and signs in with trimmed credentials', async () => {
   act(() => root.unmount());
 });
 
-it('requires 8 characters when registering', () => {
+it('opens the welcome sign-up instead of registering in place', () => {
   const root = renderWithTheme(<AccountScreen />);
   pressNode(buttons(root, es.account.toRegister)[0]);
-  pressNode(buttons(root, es.account.register)[0]);
-  expect(collectText(root.container)).toContain(es.account.passwordShort);
+  expect(router.push).toHaveBeenCalledWith('/welcome');
+  expect(collectText(root.container)).not.toContain(es.account.registerTitle);
   act(() => root.unmount());
 });
 

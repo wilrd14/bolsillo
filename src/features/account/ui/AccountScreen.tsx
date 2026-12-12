@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -53,7 +54,9 @@ export function AccountScreen() {
         />
       );
     }
-    if (account.status !== 'signedIn') return <AuthForm />;
+    if (account.status !== 'signedIn') {
+      return <AuthForm onCreateAccount={() => router.push('/welcome')} />;
+    }
 
     const { sync } = account;
     const syncText =

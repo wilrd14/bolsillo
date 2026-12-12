@@ -291,6 +291,34 @@ export const es = {
     requireTitle: 'Crea una cuenta para escanear',
     requireMessage: 'Escanear facturas necesita una cuenta. Anotar a mano no.',
     requireAction: 'Crear cuenta',
+    ageNotice: 'Para crear una cuenta debes tener al menos 16 años.',
+    consentLead: 'Acepto los',
+    consentAnd: 'y la',
+    consentHint: 'Marca la casilla para crear la cuenta.',
+    consentRequired:
+      'Acepta los Términos de servicio y la Política de privacidad para crear la cuenta.',
+  },
+  welcome: {
+    header: 'Bienvenida',
+    title: 'Tus finanzas, con calma',
+    subtitle:
+      'Anota un gasto en segundos. La cuenta es opcional: con ella respaldas tus datos y escaneas facturas.',
+    highlights: [
+      'Funciona sin conexión: tus datos viven en este móvil.',
+      'Puedes fotografiar una factura y revisar los datos antes de guardar.',
+      'No se conecta a tu banco ni mueve dinero.',
+    ],
+    skip: 'Seguir sin cuenta',
+    skipHint: 'Usar Bolsillo solo en este móvil',
+  },
+  legal: {
+    termsTitle: 'Términos de servicio',
+    privacyTitle: 'Política de privacidad',
+    openTermsHint: 'Lee las condiciones de uso',
+    openPrivacyHint: 'Lee cómo tratamos tus datos',
+    language: 'Idioma del texto',
+    spanish: 'Español',
+    english: 'English',
   },
   settings: {
     title: 'Ajustes',
