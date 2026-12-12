@@ -51,7 +51,7 @@ test('rechaza un alta sin el consentimiento de la versión vigente', async () =>
     account.register({
       email: 'test@example.test',
       password: 'synthetic',
-      consent: { version: '1999-01-01', acceptedAt: '2026-12-12T00:00:00.000Z' },
+      consent: { version: '2026-12-12', acceptedAt: '2026-12-12T00:00:00.000Z' },
     }),
   ).rejects.toMatchObject({ code: 'VALIDATION' });
   expect(remote.register).not.toHaveBeenCalled();

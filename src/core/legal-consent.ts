@@ -2,13 +2,17 @@ import { z } from 'zod';
 
 /**
  * Versión vigente de los Términos y de la Política de privacidad.
- * Cambiarla cuando cambie el texto: T-040 persiste este valor tal cual.
+ * `public.terms_consent.terms_version` (T-040) exige semver `major.minor.patch`
+ * de 5 a 32 caracteres. La versión inicial es `1.0.0`.
  */
-export const LEGAL_CONSENT_VERSION = '2026-12-12';
+export const LEGAL_CONSENT_VERSION = '1.0.0';
+
+/** Mismo patrón que el check `terms_consent_version_format`. */
+export const TERMS_VERSION_PATTERN = /^[0-9]+\.[0-9]+\.[0-9]+$/;
 
 /**
  * Claves de `user_metadata` en el alta de Supabase.
- * T-040 puede leerlas o moverlas a una columna sin cambiar el contrato de la app.
+ * T-040 puede leerlas o moverlas a `public.terms_consent` sin cambiar `{ version, acceptedAt }`.
  */
 export const LEGAL_CONSENT_METADATA_KEYS = {
   version: 'legal_consent_version',
@@ -22,8 +26,11 @@ export interface LegalConsent {
   readonly acceptedAt: string;
 }
 
+/** Formato que acepta la tabla: `major.minor.patch`, longitud 5–32. */
+export const termsVersionSchema = z.string().min(5).max(32).regex(TERMS_VERSION_PATTERN);
+
 export const legalConsentSchema = z.object({
-  version: z.literal(LEGAL_CONSENT_VERSION),
+  version: termsVersionSchema.pipe(z.literal(LEGAL_CONSENT_VERSION)),
   acceptedAt: z.iso.datetime(),
 });
 
