@@ -332,8 +332,52 @@ select count(*) as a_presupuestos_propios_visibles from budget where id = 'eb38d
 -- scan_usage (diseño: solo service_role)
 -- -------------------------------------------------------------------
 \echo '=== scan_usage ==='
-\echo 'nota: scan_usage es de diseño solo para service_role; se concede a authenticated y se crean políticas temporalmente (rls_test_*) para ejercer RLS con dos usuarios, y se revocan y dropean despues'
+\echo 'nota: scan_usage es de diseño solo para service_role. Primero se comprueba que anon y authenticated no tienen privilegios (H7). Despues se concede a authenticated y se crean políticas temporales (rls_test_*) para ejercer RLS con dos usuarios, y se revocan y dropean.'
 reset role;
+
+\echo '=== scan_usage privilegios reales (H7), antes de cualquier grant temporal ==='
+do $$
+declare
+  role_name text;
+  privilege text;
+begin
+  foreach role_name in array array['anon', 'authenticated']
+  loop
+    foreach privilege in array array['SELECT', 'INSERT', 'UPDATE', 'DELETE']
+    loop
+      if has_table_privilege(role_name::name, 'public.scan_usage', privilege) then
+        raise exception 'H7: % tiene % sobre public.scan_usage', role_name, privilege;
+      end if;
+    end loop;
+    if has_function_privilege(role_name::name, 'public.increment_scan_usage(date,integer,uuid)', 'EXECUTE')
+       or has_function_privilege(role_name::name, 'public.increment_scan_usage(date,integer,uuid,uuid)', 'EXECUTE') then
+      raise exception 'H7: % puede ejecutar increment_scan_usage', role_name;
+    end if;
+  end loop;
+
+  if exists (
+    select 1
+    from pg_policy as policy
+    join pg_class as relation on relation.oid = policy.polrelid
+    join pg_namespace as nsp on nsp.oid = relation.relnamespace
+    where nsp.nspname = 'public'
+      and relation.relname = 'scan_usage'
+      and (
+        cardinality(policy.polroles) = 0
+        or exists (
+          select 1
+          from unnest(policy.polroles) as role_id
+          join pg_roles as granted on granted.oid = role_id
+          where granted.rolname in ('anon', 'authenticated')
+        )
+      )
+  ) then
+    raise exception 'H7: hay una política de scan_usage para anon, authenticated o public';
+  end if;
+
+  raise notice 'ok: anon y authenticated no tienen acceso a scan_usage';
+end $$;
+
 grant select, insert, update, delete on scan_usage to authenticated;
 create policy rls_test_select on scan_usage for select to authenticated
      using (user_id = (select auth.uid()));
