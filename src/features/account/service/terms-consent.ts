@@ -1,14 +1,16 @@
 import { z } from 'zod';
 
 import { AppError } from '@/core/errors';
+import {
+  LEGAL_CONSENT_VERSION,
+  TERMS_VERSION_PATTERN,
+  termsVersionSchema,
+} from '@/core/legal-consent';
 
-/** Versión vigente de los términos. El formato es semver numérico (major.minor.patch). */
-export const CURRENT_TERMS_VERSION = '1.0.0';
+/** Misma cadena que `LEGAL_CONSENT_VERSION`. Una sola versión vigente para la app y la tabla. */
+export const CURRENT_TERMS_VERSION = LEGAL_CONSENT_VERSION;
 
-/** Misma expresión que el check `terms_consent_version_format` en Postgres. */
-export const TERMS_VERSION_PATTERN = /^[0-9]+\.[0-9]+\.[0-9]+$/;
-
-const termsVersionSchema = z.string().min(5).max(32).regex(TERMS_VERSION_PATTERN);
+export { TERMS_VERSION_PATTERN };
 
 const acceptanceSchema = z.object({
   userId: z.uuid(),

@@ -9,6 +9,8 @@ const registration = credentials.extend({ consent: legalConsentSchema });
 export interface AccountRemote {
   register(email: string, password: string, consent: LegalConsent): Promise<void>;
   login(email: string, password: string): Promise<void>;
+  /** Copia a `terms_consent` el consentimiento guardado en la sesión, si todavía no está. */
+  flushPendingConsent(): Promise<void>;
   logout(): Promise<void>;
   deleteAccount(): Promise<void>;
   clearSession(): Promise<void>;
@@ -33,6 +35,7 @@ export function createAccountService(remote: AccountRemote, wipeLocalData: () =>
       const { email, password } = parse(input);
       await remote.login(email, password);
     },
+    flushPendingConsent: () => remote.flushPendingConsent(),
     logout: () => remote.logout(),
     async deleteAccount() {
       await remote.deleteAccount();

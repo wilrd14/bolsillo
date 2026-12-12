@@ -121,7 +121,7 @@ const privacyEs: LegalDocument = {
       id: 'receipts',
       heading: 'Facturas',
       paragraphs: [
-        'La foto se guarda en el móvil y, si tienes cuenta, en un espacio privado a tu nombre. El servidor —no la app— envía la imagen a un modelo de visión para proponerte comercio, fecha, total e impuestos. Tú revisas esos datos antes de guardarlos.',
+        'La foto se guarda en el móvil y, si tienes cuenta, en un espacio privado a tu nombre. El servidor —no la app— envía la imagen a Anthropic para que su modelo de visión proponga comercio, fecha, total e impuestos. Tú revisas esos datos antes de guardarlos.',
       ],
     },
     {
@@ -270,7 +270,7 @@ const privacyEn: LegalDocument = {
       id: 'receipts',
       heading: 'Receipts',
       paragraphs: [
-        'The photo is stored on the phone and, if you have an account, in a private space in your name. The server — not the app — sends the image to a vision model to suggest a merchant, date, total, and tax. You review those fields before saving.',
+        'The photo is stored on the phone and, if you have an account, in a private space in your name. The server — not the app — sends the image to Anthropic so its vision model can suggest a merchant, date, total, and tax. You review those fields before saving.',
       ],
     },
     {

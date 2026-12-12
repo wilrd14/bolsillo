@@ -141,19 +141,28 @@ export function AccountProvider({ children }: { readonly children: ReactNode }) 
       .then(({ data, error }) => {
         if (!active) return;
         if (error) setStatus('error');
-        else applySession(data.session);
+        else {
+          applySession(data.session);
+          if (data.session) void accounts?.flushPendingConsent();
+        }
       })
       .catch(() => active && setStatus('error'))
       .finally(() => active && setRestoring(false));
-    // La devolución de llamada no espera operaciones de Supabase (evita bloqueos del cliente).
     const { data } = client.auth.onAuthStateChange((event, session) => {
-      if (event !== 'INITIAL_SESSION') applySession(session);
+      if (event === 'INITIAL_SESSION') return;
+      applySession(session);
+      // Fuera de la devolución de llamada: el cliente de Supabase se bloquea si se le espera aquí.
+      if (session) {
+        queueMicrotask(() => {
+          if (mounted.current) void accounts?.flushPendingConsent();
+        });
+      }
     });
     return () => {
       active = false;
       data.subscription.unsubscribe();
     };
-  }, [client, attempt, applySession]);
+  }, [client, attempt, applySession, accounts]);
 
   const syncNow = useCallback(async () => {
     if (!parts || !synchronize) return;

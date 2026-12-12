@@ -9,6 +9,7 @@ test('valida credenciales y conserva los datos locales si falla el borrado remot
     logout: jest.fn(async () => {}),
     deleteAccount: jest.fn(async () => {}),
     clearSession: jest.fn(async () => {}),
+    flushPendingConsent: jest.fn(async () => {}),
   };
   const wipe = jest.fn(async () => {});
   const account = createAccountService(remote, wipe);
@@ -39,6 +40,7 @@ test('rechaza un alta sin el consentimiento de la versión vigente', async () =>
     logout: jest.fn(async () => {}),
     deleteAccount: jest.fn(async () => {}),
     clearSession: jest.fn(async () => {}),
+    flushPendingConsent: jest.fn(async () => {}),
   };
   const account = createAccountService(
     remote,

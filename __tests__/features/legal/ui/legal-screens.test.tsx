@@ -53,6 +53,7 @@ it('shows the Spanish privacy policy with the same operator placeholders', () =>
   const root = renderWithTheme(<LegalDocumentScreen kind="privacy" />);
   const text = collectText(root.container);
   expect(text).toContain(es.legal.privacyTitle);
+  expect(text).toContain('Anthropic');
   expect(text).toContain('persona natural');
   expect(text).toContain('16');
   for (const token of PLACEHOLDERS) expect(text).toContain(token);
@@ -66,6 +67,7 @@ it('switches the privacy policy to English', () => {
   pressNode(radio(root, es.legal.english));
   const text = collectText(root.container);
   expect(text).toContain('Privacy Policy');
+  expect(text).toContain('Anthropic');
   expect(text).toContain('natural person');
   expect(text).toContain('16');
   expect(text).not.toContain('persona natural');
