@@ -1,4 +1,5 @@
-import type { Database, StoredRow } from '@/db/database';
+import type { Database, MovementKind, StoredRow } from '@/db/database';
+import { defaultColorForIcon, suggestCategoryIcon } from '@/core/category-icons';
 import { insertOutbox } from '@/db/outbox-repository';
 import { createLocalId } from '@/db/local-id';
 import { withDatabaseTransaction } from '@/db/transaction';
@@ -77,6 +78,22 @@ export async function ensureDefaultCategories(db: Database): Promise<void> {
         updated.deleted_at ? 'delete' : 'upsert',
         updated,
       );
+    }
+    // Categorías del usuario sin ícono: ícono por nombre y color si falta; nunca pisa un ícono elegido.
+    const orphans = await db.getAllAsync<StoredRow & { name: string; kind: MovementKind }>(
+      'SELECT * FROM category WHERE is_default = 0 AND icon IS NULL AND deleted_at IS NULL',
+    );
+    for (const { id, name, kind } of orphans) {
+      const icon = suggestCategoryIcon(name, kind);
+      await db.runAsync(
+        'UPDATE category SET icon = ?, color = COALESCE(color, ?), updated_at = ? WHERE id = ?',
+        icon,
+        defaultColorForIcon(icon),
+        now,
+        id,
+      );
+      const [updated] = await db.getAllAsync<StoredRow>('SELECT * FROM category WHERE id = ?', id);
+      await insertOutbox(db, createLocalId(), 'category', 'upsert', updated);
     }
   });
 }

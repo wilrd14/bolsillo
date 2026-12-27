@@ -9,6 +9,7 @@ import {
   updateCategory,
   type CategoryRow,
 } from '@/features/categories';
+import { COLOR_OPTIONS, ICON_OPTIONS } from '@/core/category-icons';
 
 export interface CategoryDraft {
   name: string;
@@ -16,35 +17,8 @@ export interface CategoryDraft {
   color: string;
 }
 
-/** Iconos Ionicons y colores ofrecidos; el nombre siempre acompaña a ambos. */
-export const ICON_OPTIONS = [
-  'restaurant',
-  'cart',
-  'car',
-  'bus',
-  'home',
-  'medkit',
-  'school',
-  'game-controller',
-  'shirt',
-  'airplane',
-  'gift',
-  'paw',
-  'cash',
-  'briefcase',
-  'trending-up',
-  'ellipsis-horizontal',
-] as const;
-export const COLOR_OPTIONS = [
-  '#0F766E',
-  '#B91C1C',
-  '#B45309',
-  '#15803D',
-  '#1D4ED8',
-  '#7E22CE',
-  '#BE185D',
-  '#475569',
-] as const;
+// Definidos en el servicio (lo usan también el relleno de `src/db`); se reexportan aquí.
+export { COLOR_OPTIONS, ICON_OPTIONS };
 
 export const EMPTY_DRAFT: CategoryDraft = {
   name: '',

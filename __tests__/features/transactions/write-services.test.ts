@@ -46,7 +46,7 @@ it('preserves history through category edits, archiving and transaction edits', 
   const transaction = await createTransaction(db, { ...movement, category_id: id, note: 'Nota' });
   expect(transaction.occurred_at).toBe(toDateKey(new Date()));
   const updatedCategory = await updateCategory(db, id, { name: 'Editada', icon: null });
-  expect(updatedCategory).toMatchObject({ name: 'Editada', icon: null });
+  expect(updatedCategory).toMatchObject({ name: 'Editada', icon: 'ellipsis-horizontal' });
   const archived = await archiveCategory(db, id);
   expect(archived).toMatchObject({ archived: 1, deleted_at: null });
   const updated = await updateTransaction(db, transaction.id, { amount_minor: 250, note: null });

@@ -8,6 +8,8 @@ import { withDatabaseTransaction } from '@/db/transaction';
 import { createCategoryRepository } from '@/features/categories/data/category-repository';
 import { enqueueChange } from '@/sync/outbox';
 
+import { suggestCategoryIcon } from '@/core/category-icons';
+
 const detailsSchema = z.strictObject({
   name: z.string().trim().min(1),
   icon: z.string().trim().min(1).nullish(),
@@ -30,7 +32,7 @@ export async function createCategory(db: Database, input: unknown) {
     const row = {
       ...details,
       id: createLocalId(),
-      icon: icon ?? null,
+      icon: icon ?? suggestCategoryIcon(details.name, details.kind),
       color: color ?? null,
       is_default: 0 as const,
       archived: 0 as const,
@@ -77,7 +79,9 @@ async function saveCategory(
     const row = {
       ...current,
       name: patch.name ?? current.name,
-      icon: patch.icon === undefined ? current.icon : patch.icon,
+      icon:
+        (patch.icon === undefined ? current.icon : patch.icon) ??
+        suggestCategoryIcon(patch.name ?? current.name, current.kind),
       color: patch.color === undefined ? current.color : patch.color,
       archived: patch.archived ?? current.archived,
       updated_at: toIsoUtc(new Date()),
