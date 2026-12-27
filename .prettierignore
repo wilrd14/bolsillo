@@ -5,6 +5,8 @@ web-build/
 coverage/
 docs/
 .claude/
+.agents/
+.vibe-learn/
 AGENTS.md
 GEMINI.md
 package-lock.json
