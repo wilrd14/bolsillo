@@ -123,7 +123,7 @@ const privacyEs: LegalDocument = {
       id: 'receipts',
       heading: 'Facturas',
       paragraphs: [
-        'La foto se guarda en el móvil y, si tienes cuenta, en un espacio privado a tu nombre. El servidor —no la app— envía la imagen a Anthropic para que su modelo de visión proponga comercio, fecha, total e impuestos. Tú revisas esos datos antes de guardarlos.',
+        'La foto se guarda en el móvil y, si tienes cuenta, en un espacio privado a tu nombre. El servidor —no la app— envía la imagen a Anthropic y su modelo de visión se usa solo para extraer comercio, fecha, total e impuestos y proponer el movimiento. Tú revisas esos datos antes de guardarlos. La foto y su lectura se usan únicamente para agregar ese movimiento; la IA no se emplea para ningún otro fin.',
       ],
     },
     {
@@ -272,7 +272,7 @@ const privacyEn: LegalDocument = {
       id: 'receipts',
       heading: 'Receipts',
       paragraphs: [
-        'The photo is stored on the phone and, if you have an account, in a private space in your name. The server — not the app — sends the image to Anthropic so its vision model can suggest a merchant, date, total, and tax. You review those fields before saving.',
+        'The photo is stored on the phone and, if you have an account, in a private space in your name. The server — not the app — sends the image to Anthropic and its vision model is used only to extract a merchant, date, total, and tax and propose the transaction. You review those fields before saving. The photo and its reading are used only to add that transaction; the AI is not used for any other purpose.',
       ],
     },
     {
