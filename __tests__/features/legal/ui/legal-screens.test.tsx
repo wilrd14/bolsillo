@@ -5,7 +5,9 @@ import { LegalDocumentScreen } from '@/features/legal';
 
 import { collectText, pressNode, renderWithTheme } from '../../../ui/test-utils';
 
-const PLACEHOLDERS = ['[NOMBRE_LEGAL]', '[PAIS_DOMICILIO]', '[EMAIL_CONTACTO]'] as const;
+const OPERATOR = 'Williams Rafael Villavizar Hernández';
+const CONTACT = 'wilrd14official@gmail.com';
+const NO_PLACEHOLDERS = ['[NOMBRE_LEGAL]', '[PAIS_DOMICILIO]', '[EMAIL_CONTACTO]'] as const;
 
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
@@ -19,13 +21,15 @@ function radio(root: Root, label: string) {
   )[0];
 }
 
-it('shows Spanish terms for a natural person, with age 16 and placeholders', () => {
+it('shows Spanish terms for a natural person, with age 16 and the real operator data', () => {
   const root = renderWithTheme(<LegalDocumentScreen kind="terms" />);
   const text = collectText(root.container);
   expect(text).toContain(es.legal.termsTitle);
   expect(text).toContain('persona natural');
   expect(text).toContain('16');
-  for (const token of PLACEHOLDERS) expect(text).toContain(token);
+  expect(text).toContain(OPERATOR);
+  expect(text).toContain(CONTACT);
+  for (const token of NO_PLACEHOLDERS) expect(text).not.toContain(token);
   expect(text).toContain('us-east-1');
   expect(text).not.toContain('[REGION_SUPABASE]');
   expect(
@@ -35,7 +39,7 @@ it('shows Spanish terms for a natural person, with age 16 and placeholders', () 
   act(() => root.unmount());
 });
 
-it('switches the terms to English without dropping the placeholders', () => {
+it('switches the terms to English with the real operator data', () => {
   const root = renderWithTheme(<LegalDocumentScreen kind="terms" />);
   pressNode(radio(root, es.legal.english));
   const text = collectText(root.container);
@@ -43,20 +47,24 @@ it('switches the terms to English without dropping the placeholders', () => {
   expect(text).toContain('natural person');
   expect(text).toContain('16');
   expect(text).not.toContain('persona natural');
-  for (const token of PLACEHOLDERS) expect(text).toContain(token);
+  expect(text).toContain(OPERATOR);
+  expect(text).toContain(CONTACT);
+  for (const token of NO_PLACEHOLDERS) expect(text).not.toContain(token);
   expect(text).toContain('us-east-1');
   expect(text).not.toContain('[REGION_SUPABASE]');
   act(() => root.unmount());
 });
 
-it('shows the Spanish privacy policy with the same operator placeholders', () => {
+it('shows the Spanish privacy policy with the same real operator data', () => {
   const root = renderWithTheme(<LegalDocumentScreen kind="privacy" />);
   const text = collectText(root.container);
   expect(text).toContain(es.legal.privacyTitle);
   expect(text).toContain('Anthropic');
   expect(text).toContain('persona natural');
   expect(text).toContain('16');
-  for (const token of PLACEHOLDERS) expect(text).toContain(token);
+  expect(text).toContain(OPERATOR);
+  expect(text).toContain(CONTACT);
+  for (const token of NO_PLACEHOLDERS) expect(text).not.toContain(token);
   expect(text).toContain('us-east-1');
   expect(text).not.toContain('[REGION_SUPABASE]');
   act(() => root.unmount());
@@ -71,7 +79,9 @@ it('switches the privacy policy to English', () => {
   expect(text).toContain('natural person');
   expect(text).toContain('16');
   expect(text).not.toContain('persona natural');
-  for (const token of PLACEHOLDERS) expect(text).toContain(token);
+  expect(text).toContain(OPERATOR);
+  expect(text).toContain(CONTACT);
+  for (const token of NO_PLACEHOLDERS) expect(text).not.toContain(token);
   expect(text).toContain('us-east-1');
   expect(text).not.toContain('[REGION_SUPABASE]');
   act(() => root.unmount());

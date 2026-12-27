@@ -2,8 +2,10 @@ import { LEGAL_CONSENT_VERSION } from '@/core/legal-consent';
 
 /**
  * Textos legales bilingües (T-039). El resto de la interfaz sigue en `es.ts`.
- * `[NOMBRE_LEGAL]`, `[PAIS_DOMICILIO]` y `[EMAIL_CONTACTO]` quedan visibles
- * hasta que el titular los sustituya. La región de Supabase es `us-east-1`.
+ * Datos del titular sustituidos el 2026-12-27 (decisión del titular):
+ * Williams Rafael Villavizar Hernández, Santo Domingo (República Dominicana),
+ * contacto wilrd14official@gmail.com (secundario williamsvillavizar@wilrd14.dev).
+ * La región de Supabase es `us-east-1`.
  */
 export const LEGAL_LOCALES = ['es', 'en'] as const;
 export type LegalLocale = (typeof LEGAL_LOCALES)[number];
@@ -35,7 +37,7 @@ const termsEs: LegalDocument = {
       id: 'who',
       heading: 'Quién ofrece Bolsillo',
       paragraphs: [
-        'Bolsillo lo ofrece [NOMBRE_LEGAL], persona natural con domicilio en [PAIS_DOMICILIO]. No es una sociedad ni un banco. Puedes escribir a [EMAIL_CONTACTO].',
+        'Bolsillo lo ofrece Williams Rafael Villavizar Hernández, persona natural con domicilio en Santo Domingo, República Dominicana. No es una sociedad ni un banco. Puedes escribir a wilrd14official@gmail.com (correo secundario: williamsvillavizar@wilrd14.dev).',
       ],
     },
     {
@@ -85,7 +87,7 @@ const termsEs: LegalDocument = {
       id: 'law',
       heading: 'Ley y contacto',
       paragraphs: [
-        'Estos términos se interpretan según las leyes de [PAIS_DOMICILIO]. Si una norma obligatoria te da más protección, esa norma prevalece. Contacto: [EMAIL_CONTACTO].',
+        'Estos términos se interpretan según las leyes de la República Dominicana. Si una norma obligatoria te da más protección, esa norma prevalece. Contacto: wilrd14official@gmail.com.',
       ],
     },
   ],
@@ -99,7 +101,7 @@ const privacyEs: LegalDocument = {
       id: 'controller',
       heading: 'Responsable',
       paragraphs: [
-        'Quien responde de estos datos es [NOMBRE_LEGAL], persona natural con domicilio en [PAIS_DOMICILIO]. Contacto: [EMAIL_CONTACTO].',
+        'Quien responde de estos datos es Williams Rafael Villavizar Hernández, persona natural con domicilio en Santo Domingo, República Dominicana. Contacto: wilrd14official@gmail.com (secundario: williamsvillavizar@wilrd14.dev).',
       ],
     },
     {
@@ -163,7 +165,7 @@ const privacyEs: LegalDocument = {
       id: 'rights',
       heading: 'Tus derechos',
       paragraphs: [
-        'Puedes corregir tus movimientos en la app, borrar los datos del móvil y eliminar la cuenta. Para cualquier otra petición escribe a [EMAIL_CONTACTO].',
+        'Puedes corregir tus movimientos en la app, borrar los datos del móvil y eliminar la cuenta. Para cualquier otra petición escribe a wilrd14official@gmail.com.',
       ],
     },
     {
@@ -184,7 +186,7 @@ const termsEn: LegalDocument = {
       id: 'who',
       heading: 'Who offers Bolsillo',
       paragraphs: [
-        'Bolsillo is offered by [NOMBRE_LEGAL], a natural person domiciled in [PAIS_DOMICILIO]. The operator is not a company and not a bank. You can write to [EMAIL_CONTACTO].',
+        'Bolsillo is offered by Williams Rafael Villavizar Hernández, a natural person domiciled in Santo Domingo, Dominican Republic. The operator is not a company and not a bank. You can write to wilrd14official@gmail.com (secondary: williamsvillavizar@wilrd14.dev).',
       ],
     },
     {
@@ -234,7 +236,7 @@ const termsEn: LegalDocument = {
       id: 'law',
       heading: 'Law and contact',
       paragraphs: [
-        'These terms are read under the laws of [PAIS_DOMICILIO]. If a mandatory rule gives you stronger protection, that rule prevails. Contact: [EMAIL_CONTACTO].',
+        'These terms are read under the laws of the Dominican Republic. If a mandatory rule gives you stronger protection, that rule prevails. Contact: wilrd14official@gmail.com.',
       ],
     },
   ],
@@ -248,7 +250,7 @@ const privacyEn: LegalDocument = {
       id: 'controller',
       heading: 'Controller',
       paragraphs: [
-        'The person responsible for this data is [NOMBRE_LEGAL], a natural person domiciled in [PAIS_DOMICILIO]. Contact: [EMAIL_CONTACTO].',
+        'The person responsible for this data is Williams Rafael Villavizar Hernández, a natural person domiciled in Santo Domingo, Dominican Republic. Contact: wilrd14official@gmail.com (secondary: williamsvillavizar@wilrd14.dev).',
       ],
     },
     {
@@ -312,7 +314,7 @@ const privacyEn: LegalDocument = {
       id: 'rights',
       heading: 'Your rights',
       paragraphs: [
-        'You can correct transactions in the app, erase data on the phone, and delete the account. For any other request, write to [EMAIL_CONTACTO].',
+        'You can correct transactions in the app, erase data on the phone, and delete the account. For any other request, write to wilrd14official@gmail.com.',
       ],
     },
     {
