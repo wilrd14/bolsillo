@@ -22,6 +22,14 @@
       "expo-sqlite",
       "expo-font",
       "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 120,
+          "backgroundColor": "#f9f9ff"
+        }
+      ],
       "@react-native-community/datetimepicker",
       [
         "expo-image-picker",
@@ -53,11 +61,6 @@
       "typedRoutes": true
     },
     "icon": "./assets/icon.png",
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#f9f9ff"
-    },
     "ios": {
       "bundleIdentifier": "com.wilrd14.bolsillo",
       "supportsTablet": false,
