@@ -122,7 +122,7 @@ Write-Host '  Archivos versionados con "sk-ant" o JWT (archivo:linea):'
 git grep -n -I -E ("sk-ant|" + $jwt) -- . ':!docs' 2>$null | ForEach-Object { Write-Host ('      ' + ($_ -split ':', 3)[0] + ':' + ($_ -split ':', 3)[1]) }
 Write-Host '  Archivos versionados con "service_role" (archivo:linea):'
 git grep -n -I 'service_role' 2>$null | ForEach-Object { Write-Host ('      ' + ($_ -split ':', 3)[0] + ':' + ($_ -split ':', 3)[1]) }
-foreach ($p in @(@('sk-ant', '-S'), @('eyJ[A-Za-z0-9_-]{10,}\.', '-G'))) {
+foreach ($p in @(@('sk-ant-[A-Za-z0-9_-]{10,}', '-G'), @('eyJ[A-Za-z0-9_-]{10,}\.', '-G'))) {
     $c = @(git log --all --oneline $p[1] $p[0]).Count
     Write-Host ("  commits en el historial que tocan '{0}': {1}" -f $p[0], $c)
     if ($c -gt 0) { $blocking++ }
