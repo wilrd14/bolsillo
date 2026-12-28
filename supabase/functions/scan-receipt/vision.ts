@@ -6,6 +6,10 @@ const reply = z.object({
   content: z.array(z.object({ type: z.string(), text: z.string().optional() })),
 });
 
+const failure = z
+  .object({ error: z.object({ type: z.string(), message: z.string() }).optional() })
+  .catch({});
+
 function imageBase64(bytes: Uint8Array) {
   let binary = '';
   for (let offset = 0; offset < bytes.length; offset += 8192) {
@@ -59,7 +63,13 @@ export async function anthropicVision(image: Blob): Promise<unknown> {
     }),
   });
 
-  if (!response.ok) throw new Error('Vision request failed');
+  if (!response.ok) {
+    // Motivo del proveedor (saldo, clave, formato); no incluye la imagen ni datos del usuario.
+    const { error } = failure.parse(await response.json().catch(() => ({})));
+    const line = { upstream: response.status, type: error?.type, message: error?.message };
+    Deno.stdout.writeSync(new TextEncoder().encode(JSON.stringify(line) + '\n'));
+    throw new Error('Vision request failed');
+  }
   const message = reply.parse(await response.json());
   const text = message.content.find((block) => block.type === 'text')?.text;
   if (!text) throw new Error('Missing structured output');
